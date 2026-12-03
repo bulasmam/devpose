@@ -1,0 +1,15 @@
+services:
+  devpose-web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    container_name: devpose-web
+    restart: unless-stopped
+    volumes:
+      - /opt/devpose/acme/.well-known/acme-challenge:/usr/share/nginx/html/.well-known/acme-challenge:ro
+    networks:
+      - site_edge
+
+networks:
+  site_edge:
+    external: true
