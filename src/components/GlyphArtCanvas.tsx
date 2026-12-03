@@ -3,7 +3,7 @@ import type { ToolId } from '../lib/routes'
 
 export type SculptureMode = ToolId
 
-const SHAPES: SculptureMode[] = ['mcp', 'cost', 'schema', 'prompt', 'toon', 'repair']
+const SHAPES: SculptureMode[] = ['mcp', 'cost', 'schema', 'prompt', 'toon', 'repair', 'rules', 'sse']
 
 const SHAPE_LABELS: Record<SculptureMode, string> = {
   mcp: 'trefoil-knot',
@@ -12,6 +12,8 @@ const SHAPE_LABELS: Record<SculptureMode, string> = {
   prompt: 'double-helix',
   toon: 'icosa-orbit',
   repair: 'braided-ring',
+  rules: 'lattice-grid',
+  sse: 'wave-ribbon',
 }
 
 const CORPUS =
@@ -282,6 +284,52 @@ export function GlyphArtCanvas({ mode = 'mcp' }: GlyphArtCanvasProps) {
         // Faceted Torus Matrix + Inner Orbital Ring
         sampleTorus(0.84, 0.31, false, cosY, sinY, cosX, sinX, scale)
         sampleTorus(0.36, 0.12, true, cosY, sinY, cosX, sinX, scale)
+      } else if (activeMode === 'rules') {
+        // 3D Octahedral / Cubic Lattice Cage
+        const s = 0.78
+        const segs = 28
+        const edges: Array<[number, number, number, number, number, number]> = [
+          [-s, -s, -s, s, -s, -s],
+          [s, -s, -s, s, s, -s],
+          [s, s, -s, -s, s, -s],
+          [-s, s, -s, -s, -s, -s],
+          [-s, -s, s, s, -s, s],
+          [s, -s, s, s, s, s],
+          [s, s, s, -s, s, s],
+          [-s, s, s, -s, -s, s],
+          [-s, -s, -s, -s, -s, s],
+          [s, -s, -s, s, -s, s],
+          [s, s, -s, s, s, s],
+          [-s, s, -s, -s, s, s],
+          [-s, 0, -s, s, 0, s],
+          [s, 0, -s, -s, 0, s],
+          [0, -s, -s, 0, s, s],
+          [0, s, -s, 0, -s, s],
+        ]
+        for (const [x1, y1, z1, x2, y2, z2] of edges) {
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs
+            const px = x1 + (x2 - x1) * t
+            const py = y1 + (y2 - y1) * t
+            const pz = z1 + (z2 - z1) * t
+            const len = Math.hypot(px, py, pz) || 1
+            plotPoint(px, py, pz, px / len, py / len, pz / len, cosY, sinY, cosX, sinX, scale)
+          }
+        }
+      } else if (activeMode === 'sse') {
+        // 3D Sinusoidal Harmonic Wave Surface
+        const uSteps = 44
+        const vSteps = 22
+        for (let iu = 0; iu < uSteps; iu++) {
+          const u = (iu / uSteps - 0.5) * 2.2
+          for (let iv = 0; iv < vSteps; iv++) {
+            const v = (iv / vSteps - 0.5) * 1.9
+            const phase = Math.sqrt(u * u + v * v) * 3.2 - now * 0.0025
+            const y = Math.sin(phase) * 0.36
+            const ny = 0.85
+            plotPoint(u, y, v, u * 0.25, ny, v * 0.25, cosY, sinY, cosX, sinX, scale)
+          }
+        }
       } else {
         // 3D Double Helix Ribbon + Rungs (prompt & repair)
         const steps = 120

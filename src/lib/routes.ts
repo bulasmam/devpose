@@ -1,4 +1,4 @@
-export type ToolId = 'mcp' | 'cost' | 'schema' | 'prompt' | 'toon' | 'repair'
+export type ToolId = 'mcp' | 'cost' | 'schema' | 'prompt' | 'toon' | 'repair' | 'rules' | 'sse'
 
 export interface RouteSeoMeta {
   id: ToolId | 'home'
@@ -20,9 +20,9 @@ export const ROUTE_META: RouteSeoMeta[] = [
     tool: 'mcp',
     title: 'DevPose — Free Client-Side AI & Agent Developer Workbench',
     description:
-      'Open-source, 100% browser-side utilities for AI engineers: MCP config converter, OpenRouter prompt-cache cost calculator, OpenAI strict schema fixer, SKILL.md profiler, TOON converter, and LLM JSON repair.',
+      'Open-source, 100% browser-side utilities for AI engineers: MCP config converter, OpenRouter cache cost calculator, OpenAI strict schema fixer, SKILL.md profiler, TOON converter, LLM JSON repair, Agent Rules sync, and SSE stream inspector.',
     keywords:
-      'AI developer tools, MCP config converter, OpenRouter cost calculator, OpenAI strict schema fixer, JSON to TOON converter, fix broken LLM JSON, SKILL.md token counter',
+      'AI developer tools, MCP config converter, OpenRouter cost calculator, OpenAI strict schema fixer, JSON to TOON converter, fix broken LLM JSON, CLAUDE.md to Cursor mdc, OpenAI Anthropic SSE stream inspector',
     h1Lead: 'Your agent stack, audited in one local shell.',
     faqs: [
       {
@@ -162,6 +162,48 @@ export const ROUTE_META: RouteSeoMeta[] = [
       {
         q: 'Can I generate TypeScript, Zod, or Pydantic schemas from the repaired JSON?',
         a: 'Yes. Switch the output tab between Validated JSON, TypeScript Interface, Zod Schema, and Pydantic v2 BaseModel with zero server calls.',
+      },
+    ],
+  },
+  {
+    id: 'rules',
+    path: '/agent-rules-converter',
+    tool: 'rules',
+    title: 'Agent Rules Converter (CLAUDE.md, Cursor .mdc, AGENTS.md, Windsurf) | DevPose',
+    description:
+      'Convert coding-agent instruction files between CLAUDE.md, Cursor .cursor/rules/*.mdc with YAML frontmatter, AGENTS.md, .windsurfrules, and GitHub Copilot instructions locally.',
+    keywords:
+      'CLAUDE.md to Cursor mdc converter, AGENTS.md converter, Cursor rules generator, .windsurfrules to CLAUDE.md, copilot-instructions converter',
+    h1Lead: 'Sync CLAUDE.md, Cursor .mdc & AGENTS.md rules cleanly.',
+    faqs: [
+      {
+        q: 'How does Cursor .mdc frontmatter work when converting from CLAUDE.md?',
+        a: 'Cursor rule files (.cursor/rules/*.mdc) require a YAML header containing description, globs, and alwaysApply. DevPose lets you edit those fields live while keeping your Markdown rules unchanged.',
+      },
+      {
+        q: 'What does the Agent Rules quality linter check?',
+        a: 'It warns when instructions exceed 2,500 tokens, detects vague filler phrases like "write clean code", and checks whether explicit verification commands and agent prohibitions are present.',
+      },
+    ],
+  },
+  {
+    id: 'sse',
+    path: '/sse-stream-inspector',
+    tool: 'sse',
+    title: 'AI SSE Stream Inspector & Tool-Call Reassembler (OpenAI, Anthropic, Gemini) | DevPose',
+    description:
+      'Paste raw text/event-stream SSE chunks from OpenAI, Anthropic Messages, Gemini, or OpenRouter to reassemble streamed text, reasoning traces, and fragmented tool-call JSON locally.',
+    keywords:
+      'SSE stream inspector, OpenAI tool_calls stream debugger, Anthropic input_json_delta parser, LLM text/event-stream viewer, Gemini SSE chunk reassembler',
+    h1Lead: 'Reassemble streamed AI SSE chunks & tool calls locally.',
+    faqs: [
+      {
+        q: 'Which streaming formats does the AI SSE Stream Inspector decode?',
+        a: 'It auto-detects OpenAI Chat Completions and Responses API SSE frames, Anthropic Messages SSE events (thinking_delta, text_delta, input_json_delta), Gemini candidate chunks, and NDJSON lines.',
+      },
+      {
+        q: 'How are fragmented streaming tool-call arguments reconstructed?',
+        a: 'Partial tool argument deltas are stitched by tool index or block ID, validated with JSON.parse, and formatted side-by-side with full token usage and stop reasons.',
       },
     ],
   },

@@ -22,6 +22,8 @@ const TOOL_COMMANDS: Array<{
   { id: 'prompt', name: 'devpose lint', shortcut: '4', hint: '/skill-md-profiler · kv prefix' },
   { id: 'toon', name: 'devpose toon', shortcut: '5', hint: '/toon-converter · cut json tokens' },
   { id: 'repair', name: 'devpose repair', shortcut: '6', hint: '/json-repair · zod + pydantic gen' },
+  { id: 'rules', name: 'devpose rules', shortcut: '7', hint: '/agent-rules-converter · claude/cursor' },
+  { id: 'sse', name: 'devpose sse', shortcut: '8', hint: '/sse-stream-inspector · tool-calls' },
 ]
 
 export function CommandMenu({
@@ -84,7 +86,7 @@ export function CommandMenu({
                 </Command.Empty>
 
                 <Command.Group
-                  heading="# tools (keys 1-6)"
+                  heading="# tools (keys 1-8)"
                   className="px-2 py-1 text-[11px] text-[var(--color-muted)]"
                 >
                   {TOOL_COMMANDS.map((tool) => (

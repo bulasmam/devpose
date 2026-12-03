@@ -1,10 +1,19 @@
 import { AgentFormat, SAMPLE_CODEX_TOML, SAMPLE_MCP_INPUT } from './mcp'
 import { SimulationParams } from './pricing'
 import { SAMPLE_SKILL_MD } from './prompt'
+import { RuleFormat, RuleMeta, SAMPLE_AGENT_RULES, SAMPLE_CURSOR_MDC } from './rules'
 import { SchemaTarget } from './schema'
+import { SAMPLE_ANTHROPIC_SSE, SAMPLE_GEMINI_SSE, SAMPLE_OPENAI_SSE } from './sse'
 import type { ToolId } from './routes'
 
 export type { ToolId } from './routes'
+export {
+  SAMPLE_AGENT_RULES,
+  SAMPLE_CURSOR_MDC,
+  SAMPLE_ANTHROPIC_SSE,
+  SAMPLE_GEMINI_SSE,
+  SAMPLE_OPENAI_SSE,
+}
 
 export interface WorkflowPreset {
   key: string
@@ -35,6 +44,14 @@ export interface WorkflowPreset {
   repair?: {
     input: string
     outputFormat: 'json' | 'typescript' | 'zod' | 'pydantic'
+  }
+  rules?: {
+    input: string
+    target: RuleFormat
+    meta?: Partial<RuleMeta>
+  }
+  sse?: {
+    rawStream: string
   }
 }
 
@@ -156,6 +173,34 @@ export const WORKFLOW_PRESETS: WorkflowPreset[] = [
     repair: {
       input: SAMPLE_BROKEN_LLM_JSON,
       outputFormat: 'zod',
+    },
+  },
+  {
+    key: 'claude-md-to-cursor-mdc',
+    tool: 'rules',
+    badge: 'Rules Sync',
+    title: 'CLAUDE.md -> Cursor .mdc Rule File',
+    description: 'Convert repo instructions to .cursor/rules/project.mdc with globs frontmatter and quality lint.',
+    accent: 'emerald',
+    rules: {
+      input: SAMPLE_AGENT_RULES,
+      target: 'cursor-mdc',
+      meta: {
+        description: 'TypeScript + React workbench rules & verification gates',
+        globs: 'src/**/*.ts, src/**/*.tsx',
+        alwaysApply: true,
+      },
+    },
+  },
+  {
+    key: 'inspect-anthropic-sse',
+    tool: 'sse',
+    badge: 'SSE Stream',
+    title: 'Anthropic Thinking + Tool SSE Stream',
+    description: 'Reassemble thinking_delta, text_delta, and streamed input_json_delta tool arguments.',
+    accent: 'emerald',
+    sse: {
+      rawStream: SAMPLE_ANTHROPIC_SSE,
     },
   },
 ]

@@ -18,7 +18,9 @@ import CostSimulator, { CostPresetPayload } from './tools/CostSimulator'
 import JsonRepairStudio, { RepairPresetPayload } from './tools/JsonRepairStudio'
 import McpStudio, { McpPresetPayload } from './tools/McpStudio'
 import PromptProfiler, { PromptPresetPayload } from './tools/PromptProfiler'
+import AgentRulesSync, { RulesPresetPayload } from './tools/AgentRulesSync'
 import SchemaFixer, { SchemaPresetPayload } from './tools/SchemaFixer'
+import SseInspector, { SsePresetPayload } from './tools/SseInspector'
 import ToonConverter, { ToonPresetPayload } from './tools/ToonConverter'
 
 const GITHUB_URL = 'https://github.com/bulasmam/devpose'
@@ -79,6 +81,22 @@ const TOOLS: Array<{
     name: 'json repair',
     tagline: 'fix malformed or truncated llm json and generate typescript, zod & pydantic v2',
   },
+  {
+    id: 'rules',
+    key: '7',
+    cmd: 'rules',
+    path: '/agent-rules-converter',
+    name: 'rules sync',
+    tagline: 'sync CLAUDE.md, cursor .mdc frontmatter, AGENTS.md, windsurf & copilot rules',
+  },
+  {
+    id: 'sse',
+    key: '8',
+    cmd: 'sse',
+    path: '/sse-stream-inspector',
+    name: 'sse stream',
+    tagline: 'reassemble openai, anthropic & gemini sse chunks, thinking & tool calls locally',
+  },
 ]
 
 const HERO_COMMANDS: Array<{
@@ -100,10 +118,16 @@ const HERO_COMMANDS: Array<{
     tool: 'cost',
   },
   {
-    tab: 'schema',
-    cmd: 'npx devpose schema --from ts --target openai-strict',
-    stdout: '# additionalProperties:false injected · optional fields converted to nullable',
-    tool: 'schema',
+    tab: 'rules',
+    cmd: 'npx devpose rules CLAUDE.md --to cursor-mdc',
+    stdout: '# yaml frontmatter emitted · globs bound · rule quality lint passed',
+    tool: 'rules',
+  },
+  {
+    tab: 'sse',
+    cmd: 'npx devpose sse stream.log --reassemble',
+    stdout: '# 9 sse frames merged · thinking_delta separated · tool_calls validated',
+    tool: 'sse',
   },
   {
     tab: 'toon',
@@ -112,15 +136,9 @@ const HERO_COMMANDS: Array<{
     tool: 'toon',
   },
   {
-    tab: 'repair',
-    cmd: 'npx devpose repair llm.out --emit zod',
-    stdout: '# stripped markdown fence, trailing commas & closed 2 unclosed braces',
-    tool: 'repair',
-  },
-  {
     tab: 'git',
     cmd: `git clone ${GITHUB_URL}.git`,
-    stdout: '# MIT licence · 6 browser utilities · zero backend dependencies',
+    stdout: '# MIT licence · 8 browser utilities · zero backend dependencies',
   },
 ]
 
@@ -153,6 +171,8 @@ export default function App() {
   const [promptPreset, setPromptPreset] = useState<PromptPresetPayload | null>(null)
   const [toonPreset, setToonPreset] = useState<ToonPresetPayload | null>(null)
   const [repairPreset, setRepairPreset] = useState<RepairPresetPayload | null>(null)
+  const [rulesPreset, setRulesPreset] = useState<RulesPresetPayload | null>(null)
+  const [ssePreset, setSsePreset] = useState<SsePresetPayload | null>(null)
 
   // Sync browser back/forward history
   useEffect(() => {
@@ -231,6 +251,10 @@ export default function App() {
       setToonPreset({ id, ...preset.toon })
     } else if (preset.tool === 'repair' && preset.repair) {
       setRepairPreset({ id, ...preset.repair })
+    } else if (preset.tool === 'rules' && preset.rules) {
+      setRulesPreset({ id, ...preset.rules })
+    } else if (preset.tool === 'sse' && preset.sse) {
+      setSsePreset({ id, ...preset.sse })
     }
     navigateTool(preset.tool, true)
     toast.info(`loaded ${preset.key}`)
@@ -268,7 +292,7 @@ export default function App() {
                   devpose
                 </a>
 
-                <nav aria-label="Primary navigation" className="ml-6 hidden items-center gap-5 text-xs lg:flex">
+                <nav aria-label="Primary navigation" className="ml-5 hidden items-center gap-3.5 text-xs lg:flex xl:gap-5">
                   {TOOLS.map((t) => (
                     <a
                       key={t.id}
@@ -342,8 +366,8 @@ export default function App() {
                       transition={{ duration: 0.35, delay: 0.08, ease: 'easeOut' }}
                       className="mt-6 max-w-lg text-sm text-[var(--color-ink-2)] sm:text-[15px]"
                     >
-                      Six browser-native utilities convert MCP configs, compress JSON to TOON, repair
-                      truncated LLM output, simulate OpenRouter cache spend, and lint strict schemas.
+                      Eight browser-native utilities convert MCP configs, sync CLAUDE.md/Cursor rules,
+                      reassemble AI SSE streams, compress JSON to TOON, repair LLM JSON, and audit caches.
                     </motion.p>
 
                     <motion.div
@@ -495,7 +519,7 @@ export default function App() {
                 <div className="grid grid-cols-2 divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
                   <div className="p-6">
                     <div className="t-figure text-3xl text-[var(--color-accent)] sm:text-4xl">
-                      <GlyphScrambleText text="6" />
+                      <GlyphScrambleText text="8" />
                     </div>
                     <div className="mt-2 text-xs text-[var(--color-muted)]"># local utilities</div>
                   </div>
@@ -521,7 +545,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* Section 4: Animated 6-Tool Interactive Workbench */}
+            {/* Section 4: Animated 8-Tool Interactive Workbench */}
             <section id="workbench" ref={workbenchRef} className="border-b border-[var(--color-rule)] py-16">
               <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
@@ -530,13 +554,13 @@ export default function App() {
                     <p className="mt-2 text-xs text-[var(--color-ink-2)]">{currentTool.tagline}</p>
                   </div>
                   <span className="text-xs text-[var(--color-muted)]">
-                    keys 1–6 switch tools · ⌘K palette
+                    keys 1–8 switch tools · ⌘K palette
                   </span>
                 </div>
 
                 <nav
                   aria-label="Workbench tools"
-                  className="grid grid-cols-2 divide-x divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] md:grid-cols-3 lg:grid-cols-6 lg:divide-y-0"
+                  className="grid grid-cols-2 divide-x divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] md:grid-cols-4"
                 >
                   {TOOLS.map((tool) => {
                     const isSelected = tool.id === active
@@ -585,6 +609,8 @@ export default function App() {
                       {active === 'prompt' && <PromptProfiler preset={promptPreset} />}
                       {active === 'toon' && <ToonConverter preset={toonPreset} />}
                       {active === 'repair' && <JsonRepairStudio preset={repairPreset} />}
+                      {active === 'rules' && <AgentRulesSync preset={rulesPreset} />}
+                      {active === 'sse' && <SseInspector preset={ssePreset} />}
                     </motion.div>
                   </AnimatePresence>
                 </div>

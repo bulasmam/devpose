@@ -34,6 +34,14 @@ const SYNOPSIS_MAP: Record<string, { cmd: string; flags: string }> = {
     cmd: 'devpose repair',
     flags: 'llm-output.txt --emit zod',
   },
+  'claude-md-to-cursor-mdc': {
+    cmd: 'devpose rules',
+    flags: '--from claude --to cursor-mdc',
+  },
+  'inspect-anthropic-sse': {
+    cmd: 'devpose sse',
+    flags: 'stream.log --reassemble',
+  },
 }
 
 /**

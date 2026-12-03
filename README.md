@@ -1,55 +1,54 @@
-# DevPose — Client-Side AI & Agent Developer Toolkit
+# DevPose — Client-Side AI & Agent Developer Workbench
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
-[![100% Client-Side](https://img.shields.io/badge/Privacy-100%25%20Client--Side-10b981.svg)](#privacy)
+[![Utilities: 8](https://img.shields.io/badge/Utilities-8%20Local%20Tools-9af8ac.svg)](#8-browser-native-utilities)
+[![License: MIT](https://img.shields.io/badge/License-MIT-9af8ac.svg)](LICENSE)
+[![100% Client-Side](https://img.shields.io/badge/Privacy-100%25%20Browser%20RAM-2c593b.svg)](#privacy)
 
-**Live at [devpose.net](https://devpose.net)** · **GitHub: [github.com/bulasmam/devpose](https://github.com/bulasmam/devpose)**
+**Live App:** [devpose.net](https://devpose.net) · **Source:** [github.com/bulasmam/devpose](https://github.com/bulasmam/devpose) · **LLMs Index:** [devpose.net/llms.txt](https://devpose.net/llms.txt)
 
-DevPose is a fast, zero-telemetry, 100% browser-side workbench built for AI and coding-agent engineers. Paste configs, tool schemas, or `SKILL.md` prompts without leaking credentials or sending payloads to any backend server.
+DevPose is a fast, zero-telemetry, 100% browser-side toolkit built for AI engineers and coding-agent workflows. Convert configs, lint rules, compress payloads, repair truncated JSON, simulate prompt-cache spend, and reassemble SSE streams — all locally in browser RAM without uploading secrets to a third-party server.
 
-## Included Tools
+## 8 Browser-Native Utilities
 
-1. **MCP Config Studio** (`/mcp-converter`)
-   - Convert seamlessly between **Claude Code / Desktop (`.mcp.json`)**, **Cursor (`.cursor/mcp.json`)**, **Windsurf**, **OpenAI Codex CLI (`config.toml`)**, and **Hermes Agent (`config.yaml`)**.
-   - Reorder or disable MCP servers via drag-and-drop and estimate initial context bloat.
-   - Detects plaintext API keys (`sk-`, `xpl_`, `ghp_`, `AIza`, `Bearer`, DB URIs) with 1-click `${ENV_VAR}` redaction.
+| Key | Tool | Live Permalink | What It Does |
+| --- | --- | --- | --- |
+| `1` | **MCP Config Studio** | [devpose.net/mcp-converter](https://devpose.net/mcp-converter) | Convert between Claude Code (`.mcp.json`), Cursor, Windsurf, Codex CLI (`config.toml`), and Hermes (`config.yaml`), reorder/toggle servers via drag-and-drop, estimate token bloat, and redact plaintext API keys to `${ENV_VAR}`. |
+| `2` | **Agent Cost & Cache Simulator** | [devpose.net/agent-cost-calculator](https://devpose.net/agent-cost-calculator) | Model multi-turn agent loops with live OpenRouter `/api/v1/models` pricing, KV prompt-cache hit ratios, prefix size, per-turn growth, and reasoning multipliers. |
+| `3` | **Tool Schema Fixer** | [devpose.net/tool-schema-fixer](https://devpose.net/tool-schema-fixer) | Convert TypeScript interfaces or sample JSON and recursively auto-fix schemas for OpenAI Strict Mode, Anthropic `input_schema`, and Gemini `functionDeclarations`. |
+| `4` | **`SKILL.md` / `AGENTS.md` Profiler** | [devpose.net/skill-md-profiler](https://devpose.net/skill-md-profiler) | Measure per-section token footprints across `32K`–`1M` context windows and strip prefix-cache-busting timestamps or UUIDs near line 1. |
+| `5` | **JSON ↔ TOON Optimizer** | [devpose.net/toon-converter](https://devpose.net/toon-converter) | Bidirectional JSON ↔ TOON (Token-Oriented Object Notation) converter with JSON vs. YAML vs. TOON token reduction metrics and `$USD / 1M calls` savings estimates. |
+| `6` | **LLM JSON Repair & Schema Gen** | [devpose.net/json-repair](https://devpose.net/json-repair) | Strip markdown fences, comments, trailing commas, Python `True`/`False`/`None`, single quotes, and auto-close truncated brackets — then emit JSON, TypeScript, Zod, or Pydantic v2. |
+| `7` | **Agent Rules Sync** | [devpose.net/agent-rules-converter](https://devpose.net/agent-rules-converter) | Sync rules between `CLAUDE.md`, Cursor `.cursor/rules/project.mdc` (with live YAML frontmatter editor), `AGENTS.md`, `.windsurfrules`, and `.github/copilot-instructions.md` + quality lint. |
+| `8` | **AI SSE Stream Inspector** | [devpose.net/sse-stream-inspector](https://devpose.net/sse-stream-inspector) | Paste raw `text/event-stream` logs from OpenAI, Anthropic Messages, Gemini, or OpenRouter to reassemble assistant text, reasoning traces, and fragmented tool-call JSON payloads. |
 
-2. **Agent Cost & Cache Simulator** (`/agent-cost-calculator`)
-   - Pulls live pricing directly in the browser from the OpenRouter `/api/v1/models` catalog (with offline presets).
-   - Models multi-turn agent loops: prefix size, per-turn context growth, **prompt-cache hit ratio**, and **reasoning/thinking verbosity** vs. uncached cost.
+## Keyboard Shortcuts
 
-3. **Tool & JSON Schema Compatibility Fixer** (`/tool-schema-fixer`)
-   - Accepts raw JSON examples, JSON Schemas, or TypeScript interfaces.
-   - Audits and auto-fixes schemas for **OpenAI Strict Mode** (`additionalProperties: false`, `required` coverage, nullable optional fields), **Anthropic Tool Use**, and **Gemini Function Calling** (strips unsupported `$schema`, `default`, `additionalProperties`, `const`).
-
-4. **`SKILL.md` / `AGENTS.md` Token & Cache Profiler** (`/skill-md-profiler`)
-   - Breaks down token footprints per Markdown section across `32K`, `128K`, `200K`, and `1M` context windows.
-   - Flags and strips prefix-cache-busting dynamic values (timestamps, `{{date}}`, UUIDs) near the top of system instructions.
-
-5. **JSON ↔ TOON Token Optimizer** (`/toon-converter`)
-   - Bidirectional converter between JSON and **TOON (Token-Oriented Object Notation)** with live JSON vs. YAML vs. TOON token reduction metrics.
-
-6. **LLM JSON Repair & Schema Generator** (`/json-repair`)
-   - Repairs malformed or truncated LLM JSON (markdown fences, comments, trailing commas, single quotes, Python `True`/`False`/`None`, unclosed brackets) and emits **TypeScript**, **Zod**, or **Pydantic v2** models.
+- `1`–`8`: Switch directly between utilities (when focus is outside text inputs)
+- `⌘K` / `Ctrl+K`: Open the command palette to jump to any tool or load sample playbooks
 
 ## Local Development
 
 ```bash
+git clone https://github.com/bulasmam/devpose.git
+cd devpose
 npm install
 npm run dev
 ```
 
-## Production Build & Docker
+## Production Build & Self-Hosting (Docker / Nginx)
 
 ```bash
+npx tsc --noEmit
 npm run build
 docker compose -f deploy/compose.yaml up -d --build
 ```
 
+`npm run build` compiles the React/Vite bundle and executes `scripts/postbuild-seo.mjs` to emit static per-route HTML shells with canonical URLs, JSON-LD graphs (`WebSite`, `SoftwareApplication`, `FAQPage`, `BreadcrumbList`), and SSR fallback markup.
+
 ## Privacy
 
-All parsing, token estimation, secret scanning, and schema rewriting run strictly in browser memory. The only external network call is an optional client-side `GET https://openrouter.ai/api/v1/models` request inside the Cost Simulator to load public model pricing.
+Every parser, secret scanner, TOON serializer, rule converter, SSE stream reassembler, and JSON repair pass executes strictly inside browser JavaScript memory. Zero cookies, zero analytics beacons, and zero user payloads leave your machine. The sole optional outbound call is a client-side `GET https://openrouter.ai/api/v1/models` request inside the Cost Simulator to sync public model rates (with built-in offline presets).
 
-## License
+## Contributing & License
 
-[MIT](LICENSE)
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines. Licensed under the [MIT License](LICENSE).
