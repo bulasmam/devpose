@@ -3,7 +3,7 @@ interface BorderBeamProps {
 }
 
 /**
- * Masked perimeter light beam in pure CSS matching the Cyber Emerald -> Electric Cobalt palette.
+ * Pure CSS masked perimeter light beam in warm Signal Amber -> Copper -> Ice Cyan.
  */
 export function BorderBeam({ className = '' }: BorderBeamProps) {
   return (
@@ -21,7 +21,7 @@ export function BorderBeam({ className = '' }: BorderBeamProps) {
         className="border-beam-rotator absolute left-1/2 top-1/2 h-[220%] w-[220%]"
         style={{
           background:
-            'conic-gradient(from 0deg, transparent 0deg 250deg, rgba(0, 229, 160, 0.72) 295deg, rgba(29, 51, 242, 0.78) 330deg, rgba(125, 249, 255, 0.55) 350deg, transparent 360deg)',
+            'conic-gradient(from 0deg, transparent 0deg 255deg, rgba(245, 158, 11, 0.72) 298deg, rgba(234, 88, 12, 0.65) 326deg, rgba(56, 189, 248, 0.45) 348deg, transparent 360deg)',
         }}
       />
     </div>

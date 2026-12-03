@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-amber.svg)](LICENSE)
 [![100% Client-Side](https://img.shields.io/badge/Privacy-100%25%20Client--Side-10b981.svg)](#privacy)
 
-**Live at [devpose.net](https://devpose.net)**
+**Live at [devpose.net](https://devpose.net)** · **GitHub: [github.com/bulasmam/devpose](https://github.com/bulasmam/devpose)**
 
 DevPose is a fast, zero-telemetry, 100% browser-side workbench built for AI and coding-agent engineers. Paste configs, tool schemas, or `SKILL.md` prompts without leaking credentials or sending payloads to any backend server.
 
