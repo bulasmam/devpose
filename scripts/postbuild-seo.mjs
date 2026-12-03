@@ -254,8 +254,8 @@ for (const route of ROUTES) {
       /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/,
       `<meta property="og:url" content="${canonical}" />`
     )
-    .replace('<!--DEVPOSE_JSON_LD-->', buildJsonLd(route))
-    .replace('<!--DEVPOSE_SSR_FALLBACK-->', buildSsrFallback(route))
+    .replace('</head>', `  ${buildJsonLd(route)}\n  </head>`)
+    .replace('<div id="root"></div>', `<div id="root">${buildSsrFallback(route)}</div>`)
 
   if (route.path === '/') {
     fs.writeFileSync(path.join(DIST_DIR, 'index.html'), html, 'utf8')
