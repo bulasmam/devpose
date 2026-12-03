@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Command } from 'cmdk'
-import { Braces, Calculator, Cpu, ExternalLink, FileCode2, Search, Sparkles } from 'lucide-react'
-import { ToolId, WORKFLOW_PRESETS, WorkflowPreset } from '../lib/presets'
+import { WORKFLOW_PRESETS, WorkflowPreset } from '../lib/presets'
+import { ToolId } from '../lib/presets'
 
 interface CommandMenuProps {
   open: boolean
@@ -15,12 +15,11 @@ const TOOL_COMMANDS: Array<{
   name: string
   shortcut: string
   hint: string
-  icon: typeof Cpu
 }> = [
-  { id: 'mcp', name: 'MCP Config Studio', shortcut: '1', hint: 'Convert + scan secrets', icon: Cpu },
-  { id: 'cost', name: 'Agent Cost & Cache Sim', shortcut: '2', hint: 'Live OpenRouter pricing', icon: Calculator },
-  { id: 'schema', name: 'Tool Schema Fixer', shortcut: '3', hint: 'OpenAI / Anthropic / Gemini', icon: Braces },
-  { id: 'prompt', name: 'SKILL.md Profiler', shortcut: '4', hint: 'Tokens & KV cache lint', icon: FileCode2 },
+  { id: 'mcp', name: 'devpose mcp', shortcut: '1', hint: 'convert + scan secrets' },
+  { id: 'cost', name: 'devpose cost', shortcut: '2', hint: 'openrouter cache model' },
+  { id: 'schema', name: 'devpose schema', shortcut: '3', hint: 'openai strict / gemini fix' },
+  { id: 'prompt', name: 'devpose lint', shortcut: '4', hint: 'SKILL.md prefix profiler' },
 ]
 
 export function CommandMenu({
@@ -49,65 +48,61 @@ export function CommandMenu({
       role="dialog"
       aria-modal="true"
       aria-label="DevPose Command Palette"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-[14vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-[14vh]"
       onClick={() => onOpenChange(false)}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/12 bg-[#111412] shadow-2xl shadow-black/80"
+        className="w-full max-w-xl border border-[var(--color-rule-2)] bg-[var(--color-paper-2)]"
         onClick={(e) => e.stopPropagation()}
       >
         <Command label="DevPose Command Menu" className="flex flex-col">
-          <div className="flex items-center gap-2.5 border-b border-white/[0.08] px-4 py-3.5">
-            <Search className="h-4 w-4 shrink-0 text-[#80FCB0]" />
+          <div className="flex items-center gap-2.5 border-b border-[var(--color-rule)] px-4 py-3">
+            <span className="text-xs text-[var(--color-accent)]">$</span>
             <Command.Input
               autoFocus
-              placeholder="Jump to tool, load playbook, or search actions..."
-              className="w-full bg-transparent text-sm text-[#F2F4F3] placeholder:text-[#7D8680] focus:outline-none"
+              placeholder="type command, tool, or playbook..."
+              className="w-full bg-transparent text-xs text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:outline-none"
             />
-            <kbd className="rounded border border-white/10 bg-[#181C19] px-1.5 py-0.5 font-mono text-[10px] text-[#A3ADA7]">
+            <span className="border border-[var(--color-rule)] bg-[var(--color-paper)] px-1.5 py-0.5 text-[10px] text-[var(--color-muted)]">
               ESC
-            </kbd>
+            </span>
           </div>
 
-          <Command.List className="max-h-[360px] overflow-y-auto p-2">
-            <Command.Empty className="py-8 text-center text-xs text-[#7D8680]">
-              No matching tools or playbooks found.
+          <Command.List className="max-h-[360px] overflow-y-auto p-1.5">
+            <Command.Empty className="py-8 text-center text-xs text-[var(--color-muted)]">
+              # no matching commands
             </Command.Empty>
 
             <Command.Group
-              heading="Workbench tools"
-              className="px-2 py-1.5 text-xs font-medium text-[#7D8680]"
+              heading="# tools"
+              className="px-2 py-1 text-[11px] text-[var(--color-muted)]"
             >
-              {TOOL_COMMANDS.map((tool) => {
-                const Icon = tool.icon
-                return (
-                  <Command.Item
-                    key={tool.id}
-                    value={`${tool.name} ${tool.hint}`}
-                    onSelect={() => {
-                      onSelectTool(tool.id)
-                      onOpenChange(false)
-                    }}
-                    className="mt-1 flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs text-[#F2F4F3] outline-none data-[selected=true]:bg-[#80FCB0]/12 data-[selected=true]:text-[#80FCB0]"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Icon className="h-4 w-4 text-[#80FCB0]" />
-                      <span className="font-medium">{tool.name}</span>
-                      <span className="text-[11px] text-[#7D8680]">{tool.hint}</span>
-                    </div>
-                    <kbd className="rounded border border-white/10 bg-[#0B0B0B] px-1.5 py-0.5 font-mono text-[10px] text-[#A3ADA7]">
-                      {tool.shortcut}
-                    </kbd>
-                  </Command.Item>
-                )
-              })}
+              {TOOL_COMMANDS.map((tool) => (
+                <Command.Item
+                  key={tool.id}
+                  value={`${tool.name} ${tool.hint}`}
+                  onSelect={() => {
+                    onSelectTool(tool.id)
+                    onOpenChange(false)
+                  }}
+                  className="flex cursor-pointer items-center justify-between px-3 py-2 text-xs text-[var(--color-ink-2)] outline-none data-[selected=true]:bg-[var(--color-accent-wash)] data-[selected=true]:text-[var(--color-ink)]"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-[var(--color-accent)]">{tool.name}</span>
+                    <span className="text-[11px] text-[var(--color-muted)]">{tool.hint}</span>
+                  </div>
+                  <span className="border border-[var(--color-rule)] bg-[var(--color-paper)] px-1.5 py-0.5 text-[10px] text-[var(--color-muted)]">
+                    [{tool.shortcut}]
+                  </span>
+                </Command.Item>
+              ))}
             </Command.Group>
 
-            <Command.Separator className="my-1.5 h-px bg-white/[0.08]" />
+            <Command.Separator className="my-1.5 h-px bg-[var(--color-rule)]" />
 
             <Command.Group
-              heading="Playbooks"
-              className="px-2 py-1.5 text-xs font-medium text-[#7D8680]"
+              heading="# playbooks"
+              className="px-2 py-1 text-[11px] text-[var(--color-muted)]"
             >
               {WORKFLOW_PRESETS.map((preset) => (
                 <Command.Item
@@ -117,38 +112,32 @@ export function CommandMenu({
                     onSelectPreset(preset)
                     onOpenChange(false)
                   }}
-                  className="mt-1 flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs text-[#F2F4F3] outline-none data-[selected=true]:bg-[#80FCB0]/12 data-[selected=true]:text-[#80FCB0]"
+                  className="flex cursor-pointer items-center justify-between px-3 py-2 text-xs text-[var(--color-ink-2)] outline-none data-[selected=true]:bg-[var(--color-accent-wash)] data-[selected=true]:text-[var(--color-ink)]"
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#80FCB0]" />
-                    <span className="truncate font-medium">{preset.title}</span>
-                  </div>
-                  <span className="ml-2 shrink-0 rounded border border-white/10 bg-[#181C19] px-1.5 py-0.5 font-mono text-[10px] text-[#A3ADA7]">
-                    {preset.badge}
+                  <span className="truncate">{preset.title}</span>
+                  <span className="ml-2 shrink-0 text-[11px] text-[var(--color-accent)]">
+                    --{preset.key}
                   </span>
                 </Command.Item>
               ))}
             </Command.Group>
 
-            <Command.Separator className="my-1.5 h-px bg-white/[0.08]" />
+            <Command.Separator className="my-1.5 h-px bg-[var(--color-rule)]" />
 
             <Command.Group
-              heading="Repository"
-              className="px-2 py-1.5 text-xs font-medium text-[#7D8680]"
+              heading="# source"
+              className="px-2 py-1 text-[11px] text-[var(--color-muted)]"
             >
               <Command.Item
-                value="GitHub open source repository MIT bulasmam devpose"
+                value="github open source repository bulasmam devpose MIT"
                 onSelect={() => {
                   window.open('https://github.com/bulasmam/devpose', '_blank', 'noopener,noreferrer')
                   onOpenChange(false)
                 }}
-                className="mt-1 flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs text-[#F2F4F3] outline-none data-[selected=true]:bg-[#80FCB0]/12 data-[selected=true]:text-[#80FCB0]"
+                className="flex cursor-pointer items-center justify-between px-3 py-2 text-xs text-[var(--color-ink-2)] outline-none data-[selected=true]:bg-[var(--color-accent-wash)] data-[selected=true]:text-[var(--color-ink)]"
               >
-                <div className="flex items-center gap-2.5">
-                  <ExternalLink className="h-3.5 w-3.5 text-[#A3ADA7]" />
-                  <span>Open github.com/bulasmam/devpose</span>
-                </div>
-                <span className="font-mono text-[10px] text-[#7D8680]">MIT</span>
+                <span>open github.com/bulasmam/devpose</span>
+                <span className="text-[11px] text-[var(--color-muted)]">MIT</span>
               </Command.Item>
             </Command.Group>
           </Command.List>

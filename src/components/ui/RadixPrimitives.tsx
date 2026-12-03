@@ -16,7 +16,7 @@ export function InfoTooltip({ content, label = 'More info' }: InfoTooltipProps) 
         <button
           type="button"
           aria-label={label}
-          className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[#7D8680] transition-colors hover:text-[#80FCB0]"
+          className="inline-flex h-4 w-4 items-center justify-center text-[var(--color-muted)] transition-colors duration-75 [transition-timing-function:steps(1)] hover:text-[var(--color-accent)]"
         >
           <HelpCircle className="h-3.5 w-3.5" />
         </button>
@@ -24,10 +24,10 @@ export function InfoTooltip({ content, label = 'More info' }: InfoTooltipProps) 
       <Tooltip.Portal>
         <Tooltip.Content
           sideOffset={6}
-          className="z-50 max-w-xs rounded-xl border border-white/12 bg-[#141715] px-3 py-2 text-xs leading-relaxed text-[#F2F4F3] shadow-xl shadow-black/70"
+          className="z-50 max-w-xs border border-[var(--color-rule-2)] bg-[var(--color-paper-2)] px-3 py-2 text-xs leading-relaxed text-[var(--color-ink)]"
         >
           {content}
-          <Tooltip.Arrow className="fill-[#141715]" />
+          <Tooltip.Arrow className="fill-[var(--color-rule-2)]" />
         </Tooltip.Content>
       </Tooltip.Portal>
     </Tooltip.Root>
@@ -39,7 +39,6 @@ interface ToggleSwitchProps {
   checked: boolean
   onCheckedChange: (checked: boolean) => void
   ariaLabel: string
-  accent?: 'mint' | 'amber'
 }
 
 export function ToggleSwitch({
@@ -47,22 +46,16 @@ export function ToggleSwitch({
   checked,
   onCheckedChange,
   ariaLabel,
-  accent = 'mint',
 }: ToggleSwitchProps) {
-  const checkedBg =
-    accent === 'amber'
-      ? 'data-[state=checked]:bg-[#FFB020] data-[state=checked]:border-[#FFB020]'
-      : 'data-[state=checked]:bg-[#80FCB0] data-[state=checked]:border-[#80FCB0]'
-
   return (
     <Switch.Root
       id={id}
       checked={checked}
       onCheckedChange={onCheckedChange}
       aria-label={ariaLabel}
-      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-white/15 bg-[#161917] transition-colors ${checkedBg}`}
+      className="relative inline-flex h-5 w-10 shrink-0 cursor-pointer items-center border border-[var(--color-rule-2)] bg-[var(--color-paper)] transition-colors duration-75 [transition-timing-function:steps(1)] data-[state=checked]:border-[var(--color-accent)] data-[state=checked]:bg-[var(--color-accent)]"
     >
-      <Switch.Thumb className="pointer-events-none block h-3.5 w-3.5 translate-x-0.5 rounded-full bg-[#F2F4F3] transition-transform duration-150 data-[state=checked]:translate-x-[18px] data-[state=checked]:bg-[#0B0B0B]" />
+      <Switch.Thumb className="pointer-events-none block h-3.5 w-3.5 translate-x-0.5 bg-[var(--color-ink-2)] transition-transform duration-75 [transition-timing-function:steps(1)] data-[state=checked]:translate-x-[20px] data-[state=checked]:bg-[var(--color-accent-ink)]" />
     </Switch.Root>
   )
 }
@@ -96,10 +89,10 @@ export function RangeSlider({
       aria-label={ariaLabel}
       className="relative flex h-5 w-full touch-none select-none items-center cursor-pointer"
     >
-      <Slider.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-[#1C211E]">
-        <Slider.Range className="absolute h-full bg-[#80FCB0]" />
+      <Slider.Track className="relative h-1 w-full grow bg-[var(--color-rule)]">
+        <Slider.Range className="absolute h-full bg-[var(--color-accent)]" />
       </Slider.Track>
-      <Slider.Thumb className="block h-4 w-4 rounded-full border-2 border-[#0B0B0B] bg-[#80FCB0] transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#80FCB0]" />
+      <Slider.Thumb className="block h-3.5 w-3.5 border border-[var(--color-paper)] bg-[var(--color-accent)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus)]" />
     </Slider.Root>
   )
 }

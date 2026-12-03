@@ -16,17 +16,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import {
-  Check,
-  Copy,
-  Download,
-  GripVertical,
-  RotateCcw,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
-  Terminal,
-} from 'lucide-react'
+import { Check, Copy, Download, GripVertical } from 'lucide-react'
 import { toast } from 'sonner'
 import { InfoTooltip, ToggleSwitch } from '../components/ui/RadixPrimitives'
 import {
@@ -40,11 +30,11 @@ import {
 } from '../lib/mcp'
 
 const FORMAT_LABELS: Record<AgentFormat, { label: string; file: string }> = {
-  claude: { label: 'Claude Code / Desktop', file: '.mcp.json' },
-  cursor: { label: 'Cursor', file: '.cursor/mcp.json' },
-  windsurf: { label: 'Windsurf', file: 'mcp_config.json' },
-  codex: { label: 'OpenAI Codex CLI', file: 'config.toml' },
-  hermes: { label: 'Hermes Agent', file: 'config.yaml' },
+  claude: { label: 'claude', file: '.mcp.json' },
+  cursor: { label: 'cursor', file: '.cursor/mcp.json' },
+  windsurf: { label: 'windsurf', file: 'mcp_config.json' },
+  codex: { label: 'codex', file: 'config.toml' },
+  hermes: { label: 'hermes', file: 'config.yaml' },
 }
 
 export interface McpPresetPayload {
@@ -91,12 +81,12 @@ function SortableServerRow({
     <div
       ref={setNodeRef}
       style={style}
-      className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-xs transition-colors ${
+      className={`flex items-center justify-between gap-3 border px-3 py-2.5 text-xs ${
         isDragging
-          ? 'z-20 border-[#80FCB0] bg-[#161B18] shadow-xl shadow-black/70'
+          ? 'z-20 border-[var(--color-accent)] bg-[var(--color-accent-wash)]'
           : enabled
-            ? 'border-white/[0.08] bg-[#0B0B0B] hover:border-white/20'
-            : 'border-white/[0.04] bg-[#090A09] opacity-55'
+            ? 'border-[var(--color-rule)] bg-[var(--color-paper)] hover:border-[var(--color-rule-2)]'
+            : 'border-[var(--color-rule)] bg-[var(--color-paper)] opacity-50'
       }`}
     >
       <div className="flex min-w-0 items-center gap-2.5">
@@ -104,7 +94,7 @@ function SortableServerRow({
           type="button"
           ref={setActivatorNodeRef}
           aria-label={`Drag to reorder ${server.name}`}
-          className="cursor-grab touch-none rounded-lg p-1 text-[#7D8680] hover:bg-white/[0.06] hover:text-[#F2F4F3] active:cursor-grabbing"
+          className="cursor-grab touch-none p-1 text-[var(--color-muted)] hover:text-[var(--color-accent)] active:cursor-grabbing"
           {...attributes}
           {...listeners}
         >
@@ -112,33 +102,31 @@ function SortableServerRow({
         </button>
 
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="truncate font-mono font-semibold text-[#F2F4F3]">{server.name}</span>
-            <span className="rounded border border-white/10 bg-[#151916] px-1.5 py-0.5 font-mono text-[10px] text-[#7CE4FF]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="truncate font-medium text-[var(--color-ink)]">{server.name}</span>
+            <span className="border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-1.5 py-0.5 text-[10px] text-[var(--color-accent)]">
               {server.transport}
             </span>
             {secretCount > 0 && (
-              <span className="inline-flex items-center gap-1 rounded border border-[#FF7A7A]/35 bg-[#FF7A7A]/10 px-1.5 py-0.5 font-mono text-[10px] text-[#FF7A7A]">
-                <ShieldAlert className="h-2.5 w-2.5" />
-                {secretCount} secret{secretCount > 1 ? 's' : ''}
+              <span className="border border-[var(--color-rule-2)] bg-[var(--color-accent-wash)] px-1.5 py-0.5 text-[10px] text-[var(--color-accent)]">
+                [LEAK:{secretCount}]
               </span>
             )}
           </div>
-          <div className="mt-0.5 truncate font-mono text-[10px] text-[#7D8680]">
+          <div className="mt-0.5 truncate text-[10px] text-[var(--color-muted)]">
             {server.url ?? `${server.command ?? 'cmd'} ${(server.args ?? []).slice(0, 2).join(' ')}`}
           </div>
         </div>
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
-        <span className="hidden rounded-md border border-white/[0.07] bg-[#141715] px-2 py-0.5 font-mono text-[11px] tabular-nums text-[#A3ADA7] sm:inline">
-          ~{server.estimatedTools} tools · {tokens.toLocaleString()} tok
+        <span className="hidden text-[11px] tabular-nums text-[var(--color-muted)] sm:inline">
+          ~{server.estimatedTools} tools / {tokens.toLocaleString()} tok
         </span>
         <ToggleSwitch
           checked={enabled}
           onCheckedChange={(next) => onToggle(server.name, next)}
           ariaLabel={`Include ${server.name} in exported config`}
-          accent="mint"
         />
       </div>
     </div>
@@ -234,8 +222,8 @@ export default function McpStudio({ preset }: McpStudioProps) {
   const handleCopy = async () => {
     await navigator.clipboard.writeText(output)
     setCopied(true)
-    toast.success(`Copied ${FORMAT_LABELS[target].label} config to clipboard`)
-    setTimeout(() => setCopied(false), 1600)
+    toast.success(`copied ${FORMAT_LABELS[target].label} (${FORMAT_LABELS[target].file})`)
+    setTimeout(() => setCopied(false), 1400)
   }
 
   const handleDownload = () => {
@@ -247,15 +235,15 @@ export default function McpStudio({ preset }: McpStudioProps) {
     a.download = `mcp-config.${ext}`
     a.click()
     URL.revokeObjectURL(url)
-    toast.success(`Downloaded mcp-config.${ext}`)
+    toast.success(`saved mcp-config.${ext}`)
   }
 
   const handleRedactToggle = (next: boolean) => {
     setRedacted(next)
     if (next) {
-      toast.success('Replaced plaintext secrets with ${ENV_VAR} placeholders')
+      toast.success('plaintext secrets replaced with ${ENV_VAR}')
     } else {
-      toast.info('Showing original unredacted values in output')
+      toast.info('showing original secret strings in output')
     }
   }
 
@@ -264,55 +252,41 @@ export default function McpStudio({ preset }: McpStudioProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#141715] px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2.5 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#0B0B0B] px-2.5 py-1 font-mono text-[#A3ADA7]">
-            <Terminal className="h-3.5 w-3.5 text-[#80FCB0]" />
-            Detected: <strong className="text-[#F2F4F3]">{parsed.detectedFormat}</strong>
+      <div className="t-well flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs">
+        <div className="flex flex-wrap items-center gap-4 text-[var(--color-muted)]">
+          <span>
+            detected=<strong className="font-medium text-[var(--color-ink)]">{parsed.detectedFormat}</strong>
           </span>
-          <span className="rounded-lg border border-white/[0.08] bg-[#0B0B0B] px-2.5 py-1 font-mono tabular-nums text-[#A3ADA7]">
-            Active:{' '}
-            <strong className="text-[#F2F4F3]">
-              {activeServers.length}/{parsed.servers.length}
-            </strong>
+          <span>
+            active=<strong className="font-medium text-[var(--color-ink)]">{activeServers.length}/{parsed.servers.length}</strong>
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#0B0B0B] px-2.5 py-1 font-mono tabular-nums text-[#A3ADA7]">
-            Context bloat:{' '}
-            <strong className={activeTokens > 8000 ? 'text-[#FFB020]' : 'text-[#80FCB0]'}>
-              ~{activeTokens.toLocaleString()} tok
-            </strong>
+          <span className="inline-flex items-center gap-1.5">
+            bloat=<strong className="font-medium text-[var(--color-accent)]">~{activeTokens.toLocaleString()} tok</strong>
             <InfoTooltip
               label="About MCP context bloat"
               content="Each enabled MCP server injects JSON tool schemas into the system prompt on every turn. Disable unused servers below to shrink baseline token overhead."
             />
           </span>
-          {parsed.secrets.length > 0 ? (
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#FF7A7A]/35 bg-[#FF7A7A]/10 px-2.5 py-1 font-mono text-[#FF7A7A]">
-              <ShieldAlert className="h-3.5 w-3.5" />
-              {parsed.secrets.length} leaked secret{parsed.secrets.length > 1 ? 's' : ''}
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#80FCB0]/35 bg-[#80FCB0]/10 px-2.5 py-1 font-mono text-[#80FCB0]">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              No plaintext secrets
-            </span>
-          )}
+          <span>
+            secrets=
+            <strong className={parsed.secrets.length > 0 ? 'font-medium text-[var(--color-accent)]' : 'font-medium text-[var(--color-ink)]'}>
+              {parsed.secrets.length > 0 ? `${parsed.secrets.length} [LEAK]` : '0 [OK]'}
+            </strong>
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {parsed.secrets.length > 0 && (
             <label
               htmlFor="redact-secrets-switch"
-              className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-[#0B0B0B] px-3 py-1.5 text-xs text-[#F2F4F3]"
+              className="flex cursor-pointer items-center gap-2 border border-[var(--color-rule)] bg-[var(--color-paper)] px-2.5 py-1 text-xs text-[var(--color-ink-2)]"
             >
-              <Sparkles className={`h-3.5 w-3.5 ${redacted ? 'text-[#80FCB0]' : 'text-[#FFB020]'}`} />
-              <span>Redact secrets to {'${ENV}'}</span>
+              <span>redact {'${ENV}'}</span>
               <ToggleSwitch
                 id="redact-secrets-switch"
                 checked={redacted}
                 onCheckedChange={handleRedactToggle}
                 ariaLabel="Redact plaintext secrets to environment placeholders"
-                accent="mint"
               />
             </label>
           )}
@@ -321,24 +295,20 @@ export default function McpStudio({ preset }: McpStudioProps) {
             onClick={() => {
               setRawInput(SAMPLE_MCP_INPUT)
               setRedacted(false)
-              toast.info('Reset MCP input to default sample')
+              toast.info('reset mcp input to sample')
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0B0B0B] px-3 py-1.5 text-xs font-medium text-[#A3ADA7] transition-colors hover:border-white/25 hover:text-[#F2F4F3]"
+            className="t-btn-secondary px-3 py-1 text-xs"
           >
-            <RotateCcw className="h-3 w-3" />
-            Reset sample
+            reset
           </button>
         </div>
       </div>
 
       {orderedServers.length > 0 && (
-        <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-4">
+        <div className="t-well p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold text-[#F2F4F3]">
-              Active servers <span className="font-normal text-[#7D8680]">(drag to reorder or toggle off)</span>
-            </h3>
-            <span className="font-mono text-[11px] text-[#7D8680]">
-              Space + Arrows for keyboard sort
+            <span className="text-xs text-[var(--color-ink)]">
+              active servers <span className="text-[var(--color-muted)]"># drag handle or space+arrows to reorder</span>
             </span>
           </div>
 
@@ -367,92 +337,92 @@ export default function McpStudio({ preset }: McpStudioProps) {
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="flex flex-col rounded-xl border border-white/[0.08] bg-[#0B0B0B]">
-          <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-2.5">
-            <span className="text-xs font-medium text-[#A3ADA7]">
-              Input config (JSON, YAML, or Codex TOML)
-            </span>
-            <span className="font-mono text-[11px] text-[#7D8680]">{inputLines} lines</span>
+        <div className="t-well flex flex-col">
+          <div className="flex items-center justify-between border-b border-[var(--color-rule-2)] px-4 py-2 text-xs text-[var(--color-muted)]">
+            <span>stdin · json / yaml / codex toml</span>
+            <span>{inputLines} lines</span>
           </div>
           <textarea
             aria-label="MCP input configuration"
             value={rawInput}
             onChange={(e) => setRawInput(e.target.value)}
             spellCheck={false}
-            className="min-h-[360px] w-full flex-1 resize-none bg-transparent p-4 font-mono text-xs leading-relaxed text-[#F2F4F3] focus:outline-none"
+            className="min-h-[360px] w-full flex-1 resize-none bg-[var(--color-paper)] p-4 text-xs leading-relaxed text-[var(--color-ink)] focus:outline-none"
             placeholder="Paste Claude mcp.json, Cursor mcp.json, Codex config.toml, or Hermes YAML..."
           />
           {parsed.error && (
-            <div className="border-t border-[#FF7A7A]/35 bg-[#FF7A7A]/10 px-4 py-2 font-mono text-xs text-[#FF7A7A]">
-              Parse error: {parsed.error}
+            <div className="border-t border-[var(--color-rule-2)] bg-[var(--color-paper-2)] px-4 py-2 text-xs text-[var(--color-accent)]">
+              ! parse error: {parsed.error}
             </div>
           )}
         </div>
 
-        <div className="flex flex-col rounded-xl border border-white/[0.08] bg-[#0B0B0B]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-2.5">
-            <div className="flex flex-wrap gap-1.5">
+        <div className="t-well flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-rule-2)] px-4 py-0">
+            <div className="flex flex-wrap gap-4">
               {(Object.keys(FORMAT_LABELS) as AgentFormat[]).map((fmt) => (
                 <button
                   key={fmt}
                   type="button"
                   onClick={() => setTarget(fmt)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  className={`border-b-2 py-2.5 text-xs transition-colors duration-75 [transition-timing-function:steps(1)] ${
                     target === fmt
-                      ? 'bg-[#80FCB0] text-[#0B0B0B]'
-                      : 'text-[#A3ADA7] hover:bg-white/[0.06] hover:text-[#F2F4F3]'
+                      ? 'border-[var(--color-accent)] text-[var(--color-ink)]'
+                      : 'border-transparent text-[var(--color-muted)] hover:text-[var(--color-ink-2)]'
                   }`}
                 >
                   {FORMAT_LABELS[fmt].label}
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-1.5">
-              <span className="mr-1 hidden font-mono text-[10px] text-[#7D8680] sm:inline">
+            <div className="flex items-center gap-2 py-1.5">
+              <span className="hidden text-[11px] text-[var(--color-muted)] sm:inline">
                 {outputLines}L
               </span>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#141715] px-2.5 py-1 text-xs font-medium text-[#F2F4F3] transition-colors hover:border-[#80FCB0]/50 hover:text-[#80FCB0]"
+                aria-label="Copy output config"
+                className="inline-flex items-center gap-1 border border-[var(--color-rule)] bg-[var(--color-paper)] px-2.5 py-1 text-xs text-[var(--color-ink-2)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
               >
-                {copied ? <Check className="h-3.5 w-3.5 text-[#80FCB0]" /> : <Copy className="h-3.5 w-3.5" />}
-                {copied ? 'Copied' : 'Copy'}
+                {copied ? <Check className="h-3.5 w-3.5 text-[var(--color-accent)]" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? 'ok' : 'copy'}
               </button>
               <button
                 type="button"
                 onClick={handleDownload}
-                className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#141715] px-2.5 py-1 text-xs font-medium text-[#F2F4F3] transition-colors hover:border-white/25"
+                className="inline-flex items-center gap-1 border border-[var(--color-rule)] bg-[var(--color-paper)] px-2.5 py-1 text-xs text-[var(--color-ink-2)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
               >
                 <Download className="h-3.5 w-3.5" />
                 {FORMAT_LABELS[target].file}
               </button>
             </div>
           </div>
-          <pre className="min-h-[360px] flex-1 overflow-auto p-4 font-mono text-xs leading-relaxed text-[#80FCB0]">
+          <pre className="min-h-[360px] flex-1 overflow-auto bg-[var(--color-paper)] p-4 text-xs leading-relaxed text-[var(--color-ink-2)]">
             {output}
           </pre>
         </div>
       </div>
 
       {parsed.secrets.length > 0 && (
-        <div className="rounded-xl border border-[#FF7A7A]/30 bg-[#FF7A7A]/[0.05] p-4">
-          <h3 className="mb-2.5 flex items-center gap-2 text-xs font-semibold text-[#FF7A7A]">
-            <ShieldAlert className="h-4 w-4" />
-            Secret scan findings
-          </h3>
-          <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+        <div className="t-well">
+          <div className="border-b border-[var(--color-rule-2)] px-4 py-2 text-xs text-[var(--color-muted)]">
+            # secret scan audit ({parsed.secrets.length} findings)
+          </div>
+          <div className="divide-y divide-[var(--color-rule)]">
             {parsed.secrets.map((s, idx) => (
               <div
                 key={`${s.server}-${s.key}-${idx}`}
-                className="flex items-center justify-between rounded-lg border border-[#FF7A7A]/25 bg-[#0B0B0B] px-3 py-2 font-mono text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs"
               >
-                <div>
-                  <span className="text-[#F2F4F3]">{s.server}</span>
-                  <span className="text-[#7D8680]"> / {s.key}</span>
-                  <div className="text-[11px] text-[#FF7A7A]">{s.rule}</div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[var(--color-accent)]">!</span>
+                  <span className="text-[var(--color-ink)]">{s.server}.{s.key}</span>
+                  <span className="text-[var(--color-muted)]"># {s.rule}</span>
                 </div>
-                <span className="rounded bg-[#141715] px-2 py-0.5 text-[#A3ADA7]">{s.preview}</span>
+                <span className="border border-[var(--color-rule)] bg-[var(--color-paper)] px-2 py-0.5 text-[var(--color-ink-2)]">
+                  {s.preview}
+                </span>
               </div>
             ))}
           </div>

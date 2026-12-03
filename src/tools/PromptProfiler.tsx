@@ -9,7 +9,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { AlertCircle, Check, CheckCircle2, Copy, Info, RotateCcw, Sparkles } from 'lucide-react'
+import { Check, Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { InfoTooltip } from '../components/ui/RadixPrimitives'
 import { SAMPLE_SKILL_MD, profilePrompt } from '../lib/prompt'
@@ -69,58 +69,55 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
     })
 
     if (removed.length === 0) {
-      toast.info('No dynamic timestamp or UUID lines found in top prefix')
+      toast.info('no dynamic timestamp or uuid lines found in top prefix')
       return
     }
 
     const cleaned = nextLines.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()
     setText(`${cleaned}\n\n<!-- Runtime metadata moved out of static prefix (${removed.length} line(s) stripped) -->`)
-    toast.success(`Stripped ${removed.length} cache-busting prefix line(s) — KV cache stability restored`)
+    toast.success(`stripped ${removed.length} cache-busting prefix line(s)`)
   }
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(text)
     setCopied(true)
-    toast.success('Copied prompt text to clipboard')
-    setTimeout(() => setCopied(false), 1600)
+    toast.success('copied prompt text')
+    setTimeout(() => setCopied(false), 1400)
   }
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-      <div className="flex flex-col rounded-xl border border-white/[0.08] bg-[#0B0B0B] lg:col-span-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-2.5">
-          <span className="text-xs font-medium text-[#A3ADA7]">
-            System prompt / AGENTS.md / SKILL.md
-          </span>
-          <div className="flex items-center gap-1.5">
+      <div className="t-well flex flex-col lg:col-span-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-rule-2)] px-4 py-2 text-xs">
+          <span className="text-[var(--color-muted)]">stdin · SKILL.md / AGENTS.md</span>
+          <div className="flex items-center gap-2">
             {hasPrefixCacheBuster && (
               <button
                 type="button"
                 onClick={handleStripDynamicLines}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#80FCB0] px-2.5 py-1 text-xs font-semibold text-[#0B0B0B] transition-opacity hover:opacity-90"
+                className="t-btn-primary px-2.5 py-1 text-xs"
               >
-                <Sparkles className="h-3 w-3" />
-                Strip dynamic lines
+                strip dynamic lines
               </button>
             )}
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#141715] px-2.5 py-1 text-xs font-medium text-[#F2F4F3] transition-colors hover:border-[#80FCB0]/50 hover:text-[#80FCB0]"
+              aria-label="Copy prompt text"
+              className="inline-flex items-center gap-1 border border-[var(--color-rule)] bg-[var(--color-paper)] px-2.5 py-1 text-xs text-[var(--color-ink-2)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
             >
-              {copied ? <Check className="h-3 w-3 text-[#80FCB0]" /> : <Copy className="h-3 w-3" />}
-              {copied ? 'Copied' : 'Copy'}
+              {copied ? <Check className="h-3 w-3 text-[var(--color-accent)]" /> : <Copy className="h-3 w-3" />}
+              {copied ? 'ok' : 'copy'}
             </button>
             <button
               type="button"
               onClick={() => {
                 setText(SAMPLE_SKILL_MD)
-                toast.info('Reset prompt to default SKILL.md sample')
+                toast.info('reset SKILL.md sample')
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#141715] px-2.5 py-1 text-xs font-medium text-[#A3ADA7] transition-colors hover:border-white/25 hover:text-[#F2F4F3]"
+              className="t-btn-secondary px-2.5 py-1 text-xs"
             >
-              <RotateCcw className="h-3 w-3" />
-              Reset
+              reset
             </button>
           </div>
         </div>
@@ -129,48 +126,46 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           spellCheck={false}
-          className="min-h-[480px] w-full flex-1 resize-none bg-transparent p-4 font-mono text-xs leading-relaxed text-[#F2F4F3] focus:outline-none"
+          className="min-h-[480px] w-full flex-1 resize-none bg-[var(--color-paper)] p-4 text-xs leading-relaxed text-[var(--color-ink)] focus:outline-none"
         />
       </div>
 
       <div className="space-y-4 lg:col-span-6">
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-3.5">
-            <div className="text-xs text-[#A3ADA7]">Est. tokens</div>
-            <div className="mt-1 font-display text-xl font-bold tabular-nums text-[#80FCB0]">
+        <div className="t-well grid grid-cols-3 divide-x divide-[var(--color-rule)]">
+          <div className="p-3.5">
+            <div className="t-figure text-2xl text-[var(--color-accent)]">
               {profile.totalTokens.toLocaleString()}
             </div>
+            <div className="mt-1.5 text-[11px] text-[var(--color-muted)]"># est. tokens</div>
           </div>
-          <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-3.5">
-            <div className="text-xs text-[#A3ADA7]">Characters</div>
-            <div className="mt-1 font-display text-xl font-bold tabular-nums text-[#F2F4F3]">
+          <div className="p-3.5">
+            <div className="t-figure text-2xl text-[var(--color-ink)]">
               {profile.totalChars.toLocaleString()}
             </div>
+            <div className="mt-1.5 text-[11px] text-[var(--color-muted)]"># characters</div>
           </div>
-          <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-3.5">
-            <div className="text-xs text-[#A3ADA7]">Lines</div>
-            <div className="mt-1 font-display text-xl font-bold tabular-nums text-[#7CE4FF]">
+          <div className="p-3.5">
+            <div className="t-figure text-2xl text-[var(--color-ink-2)]">
               {profile.totalLines.toLocaleString()}
             </div>
+            <div className="mt-1.5 text-[11px] text-[var(--color-muted)]"># lines</div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-4">
-          <h3 className="mb-3 text-xs font-semibold text-[#F2F4F3]">
-            Context window footprint
-          </h3>
+        <div className="t-well p-4">
+          <h3 className="mb-3 text-xs text-[var(--color-ink)]">context window footprint</h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {WINDOWS.map((w) => {
               const rawPct = (profile.totalTokens / w.size) * 100
               const pct = rawPct.toFixed(2)
               return (
-                <div key={w.label} className="rounded-lg border border-white/[0.07] bg-[#0B0B0B] p-2.5">
-                  <div className="font-mono text-[11px] text-[#7D8680]">{w.label} window</div>
-                  <div className="font-mono text-sm font-semibold tabular-nums text-[#80FCB0]">{pct}%</div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#1C211E]">
+                <div key={w.label} className="border border-[var(--color-rule)] bg-[var(--color-paper)] p-2.5">
+                  <div className="text-[11px] text-[var(--color-muted)]">{w.label}</div>
+                  <div className="text-sm tabular-nums text-[var(--color-accent)]">{pct}%</div>
+                  <div className="mt-1.5 h-1.5 w-full bg-[var(--color-rule)]">
                     <div
                       style={{ width: `${Math.min(100, Math.max(4, rawPct * 8))}%` }}
-                      className="h-full rounded-full bg-[#80FCB0]"
+                      className="h-full bg-[var(--color-accent)]"
                     />
                   </div>
                 </div>
@@ -179,48 +174,40 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-4">
-          <div className="mb-3 flex items-center gap-2">
-            <h3 className="text-xs font-semibold text-[#F2F4F3]">
-              Prompt cache stability linter
-            </h3>
+        <div className="t-well">
+          <div className="flex items-center gap-2 border-b border-[var(--color-rule-2)] px-4 py-2 text-xs text-[var(--color-muted)]">
+            <span># kv-cache prefix linter</span>
             <InfoTooltip
               label="Why prefix order matters for prompt caching"
               content="LLM providers cache exact byte-for-byte prompt prefixes. Any dynamic timestamp or UUID near line 1 invalidates KV cache reuse for the entire prompt below it."
             />
           </div>
-          <div className="space-y-2">
+          <div className="divide-y divide-[var(--color-rule)]">
             {profile.findings.map((f, idx) => (
               <div
                 key={`${f.rule}-${idx}`}
-                className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 text-xs ${
+                className={`px-4 py-2.5 text-xs ${
                   f.severity === 'error'
-                    ? 'border-[#FF7A7A]/35 bg-[#FF7A7A]/10 text-[#FFD6D6]'
+                    ? 't-diff-del'
                     : f.severity === 'warn'
-                      ? 'border-[#FFB020]/35 bg-[#FFB020]/10 text-[#FFE5AD]'
-                      : 'border-[#80FCB0]/30 bg-[#80FCB0]/[0.06] text-[#D6FCE3]'
+                      ? 'text-[var(--color-ink-2)]'
+                      : 't-diff-add'
                 }`}
               >
-                {f.severity === 'error' ? (
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF7A7A]" />
-                ) : f.severity === 'warn' ? (
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB020]" />
-                ) : (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#80FCB0]" />
-                )}
-                <div>
-                  <div className="font-semibold text-[#F2F4F3]">{f.rule}</div>
-                  <div className="mt-0.5 text-[#A3ADA7]">{f.message}</div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[var(--color-accent)]">
+                    {f.severity === 'error' ? '-' : f.severity === 'warn' ? '~' : '+'}
+                  </span>
+                  <span className="font-medium text-[var(--color-ink)]">{f.rule}</span>
                 </div>
+                <div className="mt-1 pl-4 text-[var(--color-muted)]">{f.message}</div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-4">
-          <h3 className="mb-3 text-xs font-semibold text-[#F2F4F3]">
-            Section token breakdown
-          </h3>
+        <div className="t-well p-4">
+          <h3 className="mb-3 text-xs text-[var(--color-ink)]">section token breakdown</h3>
           {chartData.length > 0 ? (
             <div
               className="w-full min-w-0"
@@ -232,21 +219,21 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
                   layout="vertical"
                   margin={{ top: 4, right: 18, left: 6, bottom: 4 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" horizontal={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(125,227,147,0.1)" horizontal={false} />
                   <XAxis
                     type="number"
-                    stroke="#7D8680"
-                    tick={{ fontSize: 10, fill: '#A3ADA7' }}
+                    stroke="#4e9d64"
+                    tick={{ fontSize: 10, fill: '#63c27b' }}
                   />
                   <YAxis
                     type="category"
                     dataKey="name"
                     width={130}
-                    stroke="#7D8680"
-                    tick={{ fontSize: 11, fill: '#F2F4F3' }}
+                    stroke="#4e9d64"
+                    tick={{ fontSize: 10, fill: '#d4ffe0' }}
                   />
                   <RechartsTooltip
-                    cursor={{ fill: 'rgba(255,255,255,0.03)' }}
+                    cursor={{ fill: 'rgba(125,227,147,0.06)' }}
                     content={({ active, payload }) => {
                       if (!active || !payload?.length) return null
                       const d = payload[0].payload as {
@@ -255,25 +242,25 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
                         ratio: number
                       }
                       return (
-                        <div className="rounded-xl border border-white/15 bg-[#0B0B0B] px-3 py-2 font-mono text-[11px] shadow-xl">
-                          <div className="font-semibold text-[#F2F4F3]">{d.fullTitle}</div>
-                          <div className="mt-0.5 text-[#80FCB0]">
+                        <div className="border border-[var(--color-rule-2)] bg-[var(--color-paper)] px-3 py-2 text-[11px]">
+                          <div className="text-[var(--color-ink)]">{d.fullTitle}</div>
+                          <div className="mt-0.5 text-[var(--color-accent)]">
                             {d.tokens} tokens ({d.ratio}%)
                           </div>
                         </div>
                       )
                     }}
                   />
-                  <Bar dataKey="tokens" radius={[0, 6, 6, 0]}>
+                  <Bar dataKey="tokens">
                     {chartData.map((_, idx) => (
-                      <Cell key={idx} fill={idx === 0 ? '#7CE4FF' : '#80FCB0'} fillOpacity={0.92} />
+                      <Cell key={idx} fill={idx === 0 ? '#52a869' : '#9af8ac'} />
                     ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className="text-xs text-[#7D8680]">Paste prompt text to inspect token sections.</p>
+            <p className="text-xs text-[var(--color-muted)]"># paste prompt text to inspect sections</p>
           )}
         </div>
       </div>

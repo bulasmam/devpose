@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { AlertTriangle, Check, CheckCircle2, Copy, RotateCcw, Wrench } from 'lucide-react'
+import { Check, Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { InfoTooltip, ToggleSwitch } from '../components/ui/RadixPrimitives'
 import { SAMPLE_SCHEMA_INPUT, SchemaTarget, convertAndLintSchema } from '../lib/schema'
 
 const TARGETS: Array<{ id: SchemaTarget; label: string }> = [
-  { id: 'openai-strict', label: 'OpenAI Strict Mode' },
-  { id: 'anthropic', label: 'Anthropic Tool Use' },
-  { id: 'gemini', label: 'Gemini Function Calling' },
+  { id: 'openai-strict', label: 'openai-strict' },
+  { id: 'anthropic', label: 'anthropic' },
+  { id: 'gemini', label: 'gemini' },
 ]
 
 export interface SchemaPresetPayload {
@@ -47,8 +47,8 @@ export default function SchemaFixer({ preset }: SchemaFixerProps) {
   const handleCopy = async () => {
     await navigator.clipboard.writeText(formattedOutput)
     setCopied(true)
-    toast.success(`Copied ${TARGETS.find((t) => t.id === target)?.label} schema`)
-    setTimeout(() => setCopied(false), 1600)
+    toast.success(`copied ${target} schema`)
+    setTimeout(() => setCopied(false), 1400)
   }
 
   const inputLines = rawInput ? rawInput.split(/\r?\n/).length : 0
@@ -56,17 +56,17 @@ export default function SchemaFixer({ preset }: SchemaFixerProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#141715] px-4 py-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="t-well flex flex-wrap items-center justify-between gap-3 px-4 py-0">
+        <div className="flex flex-wrap items-center gap-5">
           {TARGETS.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setTarget(t.id)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+              className={`border-b-2 py-3 text-xs transition-colors duration-75 [transition-timing-function:steps(1)] ${
                 target === t.id
-                  ? 'bg-[#80FCB0] text-[#0B0B0B]'
-                  : 'border border-white/10 bg-[#0B0B0B] text-[#A3ADA7] hover:border-white/25 hover:text-[#F2F4F3]'
+                  ? 'border-[var(--color-accent)] text-[var(--color-ink)]'
+                  : 'border-transparent text-[var(--color-muted)] hover:text-[var(--color-ink-2)]'
               }`}
             >
               {t.label}
@@ -74,11 +74,10 @@ export default function SchemaFixer({ preset }: SchemaFixerProps) {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#0B0B0B] px-3 py-1.5 text-xs text-[#F2F4F3]">
-            <Wrench className="h-3.5 w-3.5 text-[#80FCB0]" />
+        <div className="flex flex-wrap items-center gap-3 py-2">
+          <div className="flex items-center gap-2 border border-[var(--color-rule)] bg-[var(--color-paper)] px-2.5 py-1 text-xs text-[var(--color-ink-2)]">
             <label htmlFor="autofix-schema-switch" className="cursor-pointer select-none">
-              Auto-fix rejections
+              auto-fix
             </label>
             <InfoTooltip
               label="About provider schema rules"
@@ -89,7 +88,6 @@ export default function SchemaFixer({ preset }: SchemaFixerProps) {
               checked={autoFix}
               onCheckedChange={setAutoFix}
               ariaLabel="Toggle automatic provider schema fixes"
-              accent="mint"
             />
           </div>
 
@@ -99,97 +97,91 @@ export default function SchemaFixer({ preset }: SchemaFixerProps) {
               setRawInput(
                 `export interface CreateTicketArgs {\n  title: string;\n  priority?: 'low' | 'medium' | 'high';\n  tags?: string[];\n}`
               )
-              toast.info('Loaded TypeScript interface sample')
+              toast.info('loaded typescript interface sample')
             }}
-            className="rounded-lg border border-white/10 bg-[#0B0B0B] px-3 py-1.5 text-xs font-medium text-[#A3ADA7] transition-colors hover:border-[#7CE4FF]/50 hover:text-[#7CE4FF]"
+            className="t-btn-secondary px-3 py-1 text-xs"
           >
-            Try TS interface
+            try ts
           </button>
           <button
             type="button"
             onClick={() => {
               setRawInput(SAMPLE_SCHEMA_INPUT)
-              toast.info('Reset to default JSON Schema')
+              toast.info('reset json schema')
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0B0B0B] px-3 py-1.5 text-xs font-medium text-[#A3ADA7] transition-colors hover:border-white/25 hover:text-[#F2F4F3]"
+            className="t-btn-secondary px-3 py-1 text-xs"
           >
-            <RotateCcw className="h-3 w-3" />
-            Reset JSON
+            reset
           </button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="flex flex-col rounded-xl border border-white/[0.08] bg-[#0B0B0B]">
-          <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-2.5">
-            <span className="text-xs font-medium text-[#A3ADA7]">
-              Input (JSON Schema, sample JSON, or TypeScript interface)
-            </span>
-            <span className="font-mono text-[11px] text-[#7D8680]">{inputLines} lines</span>
+        <div className="t-well flex flex-col">
+          <div className="flex items-center justify-between border-b border-[var(--color-rule-2)] px-4 py-2 text-xs text-[var(--color-muted)]">
+            <span>input · json schema / sample / ts interface</span>
+            <span>{inputLines} lines</span>
           </div>
           <textarea
             aria-label="Tool schema input"
             value={rawInput}
             onChange={(e) => setRawInput(e.target.value)}
             spellCheck={false}
-            className="min-h-[360px] w-full flex-1 resize-none bg-transparent p-4 font-mono text-xs leading-relaxed text-[#F2F4F3] focus:outline-none"
+            className="min-h-[360px] w-full flex-1 resize-none bg-[var(--color-paper)] p-4 text-xs leading-relaxed text-[var(--color-ink)] focus:outline-none"
           />
           {result.error && (
-            <div className="border-t border-[#FF7A7A]/35 bg-[#FF7A7A]/10 px-4 py-2 font-mono text-xs text-[#FF7A7A]">
-              {result.error}
+            <div className="border-t border-[var(--color-rule-2)] bg-[var(--color-paper-2)] px-4 py-2 text-xs text-[var(--color-accent)]">
+              ! {result.error}
             </div>
           )}
         </div>
 
-        <div className="flex flex-col rounded-xl border border-white/[0.08] bg-[#0B0B0B]">
-          <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-2.5">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-[#A3ADA7]">
-                {TARGETS.find((t) => t.id === target)?.label} output
-              </span>
-              <span className="font-mono text-[10px] text-[#7D8680]">{outputLines}L</span>
-            </div>
+        <div className="t-well flex flex-col">
+          <div className="flex items-center justify-between border-b border-[var(--color-rule-2)] px-4 py-2 text-xs">
+            <span className="text-[var(--color-muted)]">
+              stdout · {target} ({outputLines}L)
+            </span>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#141715] px-2.5 py-1 text-xs font-medium text-[#F2F4F3] transition-colors hover:border-[#80FCB0]/50 hover:text-[#80FCB0]"
+              aria-label="Copy output schema"
+              className="inline-flex items-center gap-1 border border-[var(--color-rule)] bg-[var(--color-paper)] px-2.5 py-1 text-xs text-[var(--color-ink-2)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-[#80FCB0]" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? 'Copied' : 'Copy JSON'}
+              {copied ? <Check className="h-3.5 w-3.5 text-[var(--color-accent)]" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? 'ok' : 'copy'}
             </button>
           </div>
-          <pre className="min-h-[360px] flex-1 overflow-auto p-4 font-mono text-xs leading-relaxed text-[#7CE4FF]">
+          <pre className="min-h-[360px] flex-1 overflow-auto bg-[var(--color-paper)] p-4 text-xs leading-relaxed text-[var(--color-ink-2)]">
             {formattedOutput}
           </pre>
         </div>
       </div>
 
-      <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-4">
-        <h3 className="mb-2.5 text-xs font-semibold text-[#F2F4F3]">
-          Compatibility audit ({result.issues.length} rule{result.issues.length === 1 ? '' : 's'} triggered)
-        </h3>
+      <div className="t-well">
+        <div className="border-b border-[var(--color-rule-2)] px-4 py-2 text-xs text-[var(--color-muted)]">
+          # compatibility diff ({result.issues.length} rule{result.issues.length === 1 ? '' : 's'} triggered)
+        </div>
         {result.issues.length === 0 ? (
-          <div className="flex items-center gap-2 text-xs text-[#80FCB0]">
-            <CheckCircle2 className="h-4 w-4" />
-            Schema passes all provider checks for {TARGETS.find((t) => t.id === target)?.label}.
+          <div className="t-diff-add px-4 py-3 text-xs">
+            + passes all schema validation checks for {target}
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="divide-y divide-[var(--color-rule)]">
             {result.issues.map((issue, idx) => (
               <div
                 key={`${issue.path}-${idx}`}
-                className="flex items-start gap-2.5 rounded-lg border border-[#FFB020]/30 bg-[#FFB020]/[0.06] px-3 py-2 text-xs"
+                className={`flex flex-wrap items-start gap-2 px-4 py-2.5 text-xs ${
+                  autoFix ? 't-diff-add' : 't-diff-del'
+                }`}
               >
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB020]" />
-                <div>
-                  <span className="font-mono font-semibold text-[#FFB020]">{issue.path}</span>
-                  <span className="text-[#F2F4F3]"> — {issue.message}</span>
-                  {autoFix && (
-                    <span className="ml-2 rounded bg-[#80FCB0]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#80FCB0]">
-                      AUTO-FIXED
-                    </span>
-                  )}
-                </div>
+                <span className={autoFix ? 'text-[var(--color-accent)]' : 'text-[var(--color-muted)]'}>
+                  {autoFix ? '+' : '-'}
+                </span>
+                <span className="text-[var(--color-ink)]">{issue.path}</span>
+                <span className="text-[var(--color-ink-2)]">— {issue.message}</span>
+                {autoFix && (
+                  <span className="ml-auto text-[10px] text-[var(--color-accent)]">[auto-fixed]</span>
+                )}
               </div>
             ))}
           </div>

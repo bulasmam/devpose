@@ -1,17 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
-import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import {
-  Braces,
-  Calculator,
-  Command as CommandIcon,
-  Cpu,
-  FileCode2,
-  Github,
-  Lock,
-} from 'lucide-react'
+import { Check, Copy } from 'lucide-react'
 import { Toaster, toast } from 'sonner'
 import { CommandMenu } from './components/CommandMenu'
+import { GlyphArtCanvas } from './components/GlyphArtCanvas'
 import { PresetCarousel } from './components/PresetCarousel'
 import { ToolId, WorkflowPreset } from './lib/presets'
 import CostSimulator, { CostPresetPayload } from './tools/CostSimulator'
@@ -24,47 +16,56 @@ const GITHUB_URL = 'https://github.com/bulasmam/devpose'
 const TOOLS: Array<{
   id: ToolId
   key: string
+  cmd: string
   name: string
-  shortName: string
   tagline: string
-  icon: typeof Cpu
 }> = [
   {
     id: 'mcp',
     key: '1',
-    name: 'MCP Config Studio',
-    shortName: 'MCP Studio',
-    tagline: 'Convert configs across Claude, Cursor, Windsurf, Codex & Hermes and scan leaked secrets',
-    icon: Cpu,
+    cmd: 'mcp',
+    name: 'mcp config studio',
+    tagline: 'convert claude, cursor, windsurf, codex & hermes configs + scan secrets',
   },
   {
     id: 'cost',
     key: '2',
-    name: 'Agent Cost & Cache Sim',
-    shortName: 'Cost Sim',
-    tagline: 'Simulate multi-turn agent spend with live OpenRouter pricing & prompt-cache hit ratios',
-    icon: Calculator,
+    cmd: 'cost',
+    name: 'agent cost & cache sim',
+    tagline: 'model multi-turn openrouter pricing & kv prompt-cache savings',
   },
   {
     id: 'schema',
     key: '3',
-    name: 'Tool Schema Fixer',
-    shortName: 'Schema Fixer',
-    tagline: 'Audit and auto-fix JSON Schema or TypeScript interfaces for OpenAI Strict, Anthropic & Gemini',
-    icon: Braces,
+    cmd: 'schema',
+    name: 'tool schema fixer',
+    tagline: 'audit & fix json schema or ts interfaces for openai strict, anthropic & gemini',
   },
   {
     id: 'prompt',
     key: '4',
-    name: 'SKILL.md Profiler',
-    shortName: 'SKILL.md',
-    tagline: 'Inspect section token budgets and strip cache-busting lines from prompt prefixes',
-    icon: FileCode2,
+    cmd: 'skill',
+    name: 'SKILL.md profiler',
+    tagline: 'inspect section token budgets and strip cache-busting lines from prefixes',
   },
+]
+
+const HERO_COMMANDS: Array<{
+  tab: string
+  cmd: string
+  tool?: ToolId
+}> = [
+  { tab: 'mcp', cmd: 'npx devpose mcp --from claude --to hermes --redact', tool: 'mcp' },
+  { tab: 'cost', cmd: 'npx devpose cost --turns 25 --cache 0.90', tool: 'cost' },
+  { tab: 'schema', cmd: 'npx devpose schema --from ts --target openai-strict', tool: 'schema' },
+  { tab: 'skill', cmd: 'npx devpose lint SKILL.md --check-kv-prefix', tool: 'prompt' },
+  { tab: 'git', cmd: `git clone ${GITHUB_URL}.git` },
 ]
 
 export default function App() {
   const [active, setActive] = useState<ToolId>('mcp')
+  const [heroTab, setHeroTab] = useState<string>('mcp')
+  const [heroCopied, setHeroCopied] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
   const workbenchRef = useRef<HTMLElement | null>(null)
 
@@ -94,7 +95,7 @@ export default function App() {
   }, [])
 
   const scrollToWorkbench = () => {
-    workbenchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    workbenchRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' })
   }
 
   const handleSelectTool = (tool: ToolId) => {
@@ -114,207 +115,341 @@ export default function App() {
       setPromptPreset({ id, ...preset.prompt })
     }
     setActive(preset.tool)
-    toast.info(`Loaded playbook: ${preset.title}`)
+    toast.info(`loaded ${preset.key}`)
     scrollToWorkbench()
   }
 
+  const currentHeroCmd = HERO_COMMANDS.find((c) => c.tab === heroTab) ?? HERO_COMMANDS[0]
   const currentTool = TOOLS.find((t) => t.id === active) ?? TOOLS[0]
 
+  const copyHeroCmd = async () => {
+    await navigator.clipboard.writeText(currentHeroCmd.cmd)
+    setHeroCopied(true)
+    toast.success('copied command')
+    setTimeout(() => setHeroCopied(false), 1400)
+  }
+
   return (
-    <MotionConfig reducedMotion="user">
-      <Tooltip.Provider delayDuration={200}>
-        <div className="flex min-h-screen flex-col bg-[#0B0B0B] font-sans text-[#F2F4F3]">
-          <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0B0B0B]/92 backdrop-blur-md">
-            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+    <Tooltip.Provider delayDuration={200}>
+      <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
+        {/* Top Terminal Bar */}
+        <header className="sticky top-0 z-40 h-12 border-b border-[var(--color-rule)] bg-[var(--color-paper)]">
+          <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-4 sm:px-6">
+            <div className="flex h-full items-center">
               <a
                 href="#top"
-                aria-label="DevPose home"
-                className="inline-flex items-center gap-2.5 transition-opacity hover:opacity-90"
+                className="flex h-full items-center bg-[var(--color-accent)] px-4 text-xs font-medium text-[var(--color-accent-ink)]"
               >
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#80FCB0]/40 bg-[#111412] font-mono text-xs font-bold text-[#80FCB0]">
-                  dp
-                </div>
-                <span className="font-display text-base font-bold tracking-tight text-[#F2F4F3]">
-                  devpose
-                </span>
+                devpose
               </a>
 
-              <nav aria-label="Workbench navigation" className="hidden items-center gap-1 md:flex">
-                {TOOLS.map((tool) => (
+              <nav aria-label="Primary navigation" className="ml-6 hidden items-center gap-6 text-xs md:flex">
+                {TOOLS.map((t) => (
                   <button
-                    key={tool.id}
+                    key={t.id}
                     type="button"
-                    onClick={() => handleSelectTool(tool.id)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                      active === tool.id
-                        ? 'bg-[#80FCB0]/12 text-[#80FCB0]'
-                        : 'text-[#A3ADA7] hover:bg-white/[0.04] hover:text-[#F2F4F3]'
+                    onClick={() => handleSelectTool(t.id)}
+                    className={`transition-colors duration-75 [transition-timing-function:steps(1)] ${
+                      active === t.id
+                        ? 'text-[var(--color-accent)]'
+                        : 'text-[var(--color-ink-2)] hover:text-[var(--color-accent)]'
                     }`}
                   >
-                    {tool.shortName}
+                    <span className="text-[var(--color-muted)]">{t.key} </span>
+                    {t.cmd}
                   </button>
                 ))}
-              </nav>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setCmdOpen(true)}
-                  aria-label="Open command menu"
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-[#111412] px-2.5 py-1.5 text-xs text-[#A3ADA7] transition-colors hover:border-[#80FCB0]/50 hover:text-[#F2F4F3]"
-                >
-                  <CommandIcon className="h-3.5 w-3.5 text-[#80FCB0]" />
-                  <span className="hidden sm:inline">Search</span>
-                  <kbd className="rounded border border-white/10 bg-[#181C19] px-1.5 py-0.5 font-mono text-[10px] text-[#A3ADA7]">
-                    ⌘K
-                  </kbd>
-                </button>
-
                 <a
-                  href={GITHUB_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#80FCB0] px-3.5 py-1.5 text-xs font-semibold text-[#0B0B0B] transition-opacity hover:opacity-90"
+                  href="#diff"
+                  className="text-[var(--color-ink-2)] transition-colors duration-75 [transition-timing-function:steps(1)] hover:text-[var(--color-accent)]"
                 >
-                  <Github className="h-3.5 w-3.5" />
-                  <span>GitHub</span>
+                  <span className="text-[var(--color-muted)]">5 </span>diff
                 </a>
+              </nav>
+            </div>
+
+            <div className="flex items-center gap-5 text-xs">
+              <button
+                type="button"
+                onClick={() => setCmdOpen(true)}
+                className="text-[var(--color-muted)] transition-colors duration-75 [transition-timing-function:steps(1)] hover:text-[var(--color-accent)]"
+              >
+                ⌘K
+              </button>
+              <span className="hidden text-[var(--color-muted)] sm:inline">MIT</span>
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="t-link text-xs"
+              >
+                source
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <main id="top">
+          {/* Section 1: Terminal Split Hero with Phosphor Glyph Art */}
+          <section className="border-b border-[var(--color-rule)] py-14 lg:py-20">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+                <div className="lg:col-span-6">
+                  <h1 className="text-3xl sm:text-5xl">
+                    Your agent stack,
+                    <br />
+                    audited in one
+                    <br />
+                    local shell.
+                  </h1>
+
+                  <p className="mt-6 max-w-lg text-sm text-[var(--color-ink-2)] sm:text-[15px]">
+                    One client-side workbench converts MCP configs, models OpenRouter cache spend,
+                    and fixes strict schemas. No server, no account.
+                  </p>
+
+                  {/* Command Well (brew / cargo / curl style) */}
+                  <div className="t-well mt-8 max-w-xl">
+                    <div className="flex flex-wrap gap-5 border-b border-[var(--color-rule)] px-4 text-xs">
+                      {HERO_COMMANDS.map((item) => (
+                        <button
+                          key={item.tab}
+                          type="button"
+                          onClick={() => {
+                            setHeroTab(item.tab)
+                            if (item.tool) setActive(item.tool)
+                          }}
+                          className={`border-b-2 py-2.5 transition-colors duration-75 [transition-timing-function:steps(1)] ${
+                            heroTab === item.tab
+                              ? 'border-[var(--color-accent)] text-[var(--color-ink)]'
+                              : 'border-transparent text-[var(--color-muted)] hover:text-[var(--color-ink-2)]'
+                          }`}
+                        >
+                          {item.tab}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 px-4 py-4">
+                      <div className="min-w-0 truncate text-xs sm:text-sm">
+                        <span className="mr-2 text-[var(--color-muted)]">$</span>
+                        <span className="text-[var(--color-ink)]">{currentHeroCmd.cmd}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={copyHeroCmd}
+                        aria-label="Copy shell command"
+                        className="shrink-0 p-1 text-[var(--color-muted)] hover:text-[var(--color-accent)]"
+                      >
+                        {heroCopied ? (
+                          <Check className="h-4 w-4 text-[var(--color-accent)]" />
+                        ) : (
+                          <Copy className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={scrollToWorkbench}
+                      className="t-btn-primary px-5 py-2.5 text-xs"
+                    >
+                      open workbench
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCmdOpen(true)}
+                      className="t-btn-secondary px-4 py-2.5 text-xs"
+                    >
+                      command menu ⌘K
+                    </button>
+                  </div>
+
+                  <div className="mt-6 text-xs text-[var(--color-muted)]">
+                    MIT licence <span className="px-2">/</span> client-side only{' '}
+                    <span className="px-2">/</span> zero telemetry
+                  </div>
+                </div>
+
+                <div className="lg:col-span-6">
+                  <GlyphArtCanvas />
+                </div>
               </div>
             </div>
-          </header>
+          </section>
 
-          <main id="top" className="mx-auto w-full max-w-7xl flex-1 px-4 pb-14 pt-8 sm:px-6 sm:pt-10">
-            <section className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-              <div className="max-w-2xl">
-                <h1 className="font-display text-3xl font-bold tracking-[-0.03em] text-[#F2F4F3] sm:text-4xl">
-                  Client-side utilities for AI and coding agents.
-                </h1>
-                <p className="mt-2.5 text-sm leading-relaxed text-[#A3ADA7] sm:text-[15px]">
-                  Convert MCP configs across agents, model multi-turn OpenRouter cache costs, repair
-                  strict tool schemas, and inspect <code className="font-mono text-[#80FCB0]">SKILL.md</code>{' '}
-                  prefixes inside browser memory.
+          {/* Section 2: Unified Diff */}
+          <section id="diff" className="border-b border-[var(--color-rule)] py-16">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+                <h2 className="text-2xl sm:text-4xl">
+                  What you get
+                  <br />
+                  to delete.
+                </h2>
+                <p className="max-w-md text-xs text-[var(--color-ink-2)] sm:text-sm">
+                  No server in the middle, so nothing to trust with your production tokens or schemas.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-xs text-[#A3ADA7]">
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] bg-[#111412] px-3 py-1.5 font-mono text-[#80FCB0]">
-                  <Lock className="h-3.5 w-3.5" />
-                  Zero backend uploads
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setCmdOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.09] bg-[#111412] px-3 py-1.5 font-medium text-[#F2F4F3] transition-colors hover:border-[#80FCB0]/50"
-                >
-                  Command menu (⌘K)
-                </button>
-              </div>
-            </section>
+              <div className="t-well">
+                <div className="grid grid-cols-1 border-b border-[var(--color-rule-2)] px-4 py-2.5 text-xs text-[var(--color-muted)] sm:grid-cols-2">
+                  <span>--- a/agent-workflow</span>
+                  <span>+++ b/devpose-local</span>
+                </div>
 
-            <section
-              id="workbench"
-              ref={workbenchRef}
-              aria-label="Developer workbench"
-              className="rounded-2xl border border-white/[0.09] bg-[#111412] p-4 sm:p-6"
-            >
+                <div className="divide-y divide-[var(--color-rule)] text-xs sm:text-sm">
+                  <div className="flex items-center gap-6 px-4 py-3">
+                    <span className="w-5 shrink-0 text-right text-[var(--color-rule-2)]">1</span>
+                    <span className="text-[var(--color-muted)]">@@ how your agent configs stay clean @@</span>
+                  </div>
+                  <div className="t-diff-del flex items-center gap-6 px-4 py-3">
+                    <span className="w-5 shrink-0 text-right text-[var(--color-rule-2)]">2</span>
+                    <span>- pasting API keys into hosted format converters</span>
+                  </div>
+                  <div className="t-diff-del flex items-center gap-6 px-4 py-3">
+                    <span className="w-5 shrink-0 text-right text-[var(--color-rule-2)]">3</span>
+                    <span>- guessing multi-turn prompt cache bills by hand</span>
+                  </div>
+                  <div className="t-diff-add flex items-center gap-6 px-4 py-3">
+                    <span className="w-5 shrink-0 text-right text-[var(--color-rule-2)]">4</span>
+                    <span>
+                      <span className="text-[var(--color-accent)]">+</span> instant local MCP conversion &amp; {'${ENV}'} redaction
+                    </span>
+                  </div>
+                  <div className="t-diff-add flex items-center gap-6 px-4 py-3">
+                    <span className="w-5 shrink-0 text-right text-[var(--color-rule-2)]">5</span>
+                    <span>
+                      <span className="text-[var(--color-accent)]">+</span> OpenAI strict, Anthropic &amp; Gemini schema lint
+                    </span>
+                  </div>
+                  <div className="t-diff-add flex items-center gap-6 px-4 py-3">
+                    <span className="w-5 shrink-0 text-right text-[var(--color-rule-2)]">6</span>
+                    <span>
+                      <span className="text-[var(--color-accent)]">+</span> source under the MIT licence at bulasmam/devpose
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Section 3: Wide Figures Strip */}
+          <section aria-label="Workbench metrics" className="border-b border-[var(--color-rule)] py-12">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="grid grid-cols-2 divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                <div className="p-6">
+                  <div className="t-figure text-3xl text-[var(--color-accent)] sm:text-4xl">4</div>
+                  <div className="mt-2 text-xs text-[var(--color-muted)]"># local utilities</div>
+                </div>
+                <div className="p-6">
+                  <div className="t-figure text-3xl text-[var(--color-ink)] sm:text-4xl">5</div>
+                  <div className="mt-2 text-xs text-[var(--color-muted)]"># mcp agent formats</div>
+                </div>
+                <div className="p-6">
+                  <div className="t-figure text-3xl text-[var(--color-ink)] sm:text-4xl">0 B</div>
+                  <div className="mt-2 text-xs text-[var(--color-muted)]"># uploaded to servers</div>
+                </div>
+                <div className="p-6">
+                  <div className="t-figure text-3xl text-[var(--color-accent)] sm:text-4xl">MIT</div>
+                  <div className="mt-2 text-xs text-[var(--color-muted)]"># open source</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Section 4: Interactive Workbench */}
+          <section id="workbench" ref={workbenchRef} className="border-b border-[var(--color-rule)] py-16">
+            <div className="mx-auto max-w-6xl px-4 sm:px-6">
+              <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+                <div>
+                  <h2 className="text-2xl sm:text-4xl">Run locally.</h2>
+                  <p className="mt-2 text-xs text-[var(--color-ink-2)]">{currentTool.tagline}</p>
+                </div>
+                <span className="text-xs text-[var(--color-muted)]">
+                  keys 1–4 switch tools · ⌘K palette
+                </span>
+              </div>
+
               <nav
                 aria-label="Workbench tools"
-                className="mb-5 grid grid-cols-2 gap-1 border-b border-white/[0.08] pb-3 lg:grid-cols-4"
+                className="grid grid-cols-2 divide-x divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] lg:grid-cols-4 lg:divide-y-0"
               >
                 {TOOLS.map((tool) => {
-                  const Icon = tool.icon
                   const isSelected = tool.id === active
                   return (
                     <button
                       key={tool.id}
                       type="button"
                       onClick={() => setActive(tool.id)}
-                      className={`group relative flex items-center justify-between rounded-xl px-3.5 py-2.5 text-left transition-colors ${
+                      className={`flex items-center justify-between border-b-2 px-4 py-3 text-left text-xs transition-colors duration-75 [transition-timing-function:steps(1)] ${
                         isSelected
-                          ? 'bg-[#171B19] text-[#F2F4F3]'
-                          : 'text-[#A3ADA7] hover:bg-white/[0.03] hover:text-[#F2F4F3]'
+                          ? 'border-b-[var(--color-accent)] bg-[var(--color-accent-wash)] text-[var(--color-ink)]'
+                          : 'border-b-transparent text-[var(--color-muted)] hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink-2)]'
                       }`}
                     >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <Icon
-                          className={`h-4 w-4 shrink-0 ${
-                            isSelected ? 'text-[#80FCB0]' : 'text-[#7D8680] group-hover:text-[#A3ADA7]'
-                          }`}
-                        />
-                        <span className="truncate text-xs font-semibold">{tool.name}</span>
-                      </div>
-                      <kbd className="ml-2 hidden rounded border border-white/10 bg-[#0B0B0B] px-1.5 py-0.5 font-mono text-[10px] text-[#7D8680] sm:inline">
-                        {tool.key}
-                      </kbd>
-                      {isSelected && (
-                        <motion.div
-                          layoutId="active-tool-underline"
-                          transition={{ type: 'spring', stiffness: 450, damping: 36 }}
-                          className="absolute inset-x-3 -bottom-3 h-0.5 rounded-full bg-[#80FCB0]"
-                        />
-                      )}
+                      <span className="truncate font-medium">{tool.name}</span>
+                      <span className="ml-2 shrink-0 text-[11px] text-[var(--color-muted)]">
+                        [{tool.key}]
+                      </span>
                     </button>
                   )
                 })}
               </nav>
 
-              <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-                <div>
-                  <h2 className="font-display text-lg font-semibold tracking-tight text-[#F2F4F3]">
-                    {currentTool.name}
-                  </h2>
-                  <p className="text-xs text-[#A3ADA7]">{currentTool.tagline}</p>
-                </div>
-                <span className="font-mono text-[11px] text-[#7D8680]">
-                  Local browser execution
-                </span>
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={active}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -3 }}
-                  transition={{ duration: 0.16, ease: 'easeOut' }}
-                >
-                  {active === 'mcp' && <McpStudio preset={mcpPreset} />}
-                  {active === 'cost' && <CostSimulator preset={costPreset} />}
-                  {active === 'schema' && <SchemaFixer preset={schemaPreset} />}
-                  {active === 'prompt' && <PromptProfiler preset={promptPreset} />}
-                </motion.div>
-              </AnimatePresence>
-            </section>
-
-            <PresetCarousel onSelectPreset={handleSelectPreset} />
-          </main>
-
-          <footer className="border-t border-white/[0.08] bg-[#0B0B0B] py-5">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 font-mono text-[11px] text-[#7D8680] sm:px-6">
-              <span>DevPose (MIT License)</span>
-              <div className="flex flex-wrap items-center gap-4">
-                <span>Press 1–4 to switch tools, ⌘K for search</span>
-                <a
-                  href={GITHUB_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-[#A3ADA7] transition-colors hover:text-[#80FCB0]"
-                >
-                  github.com/bulasmam/devpose
-                </a>
+              <div className="border-x border-b border-[var(--color-rule)] bg-[var(--color-paper)] p-4 sm:p-6">
+                {active === 'mcp' && <McpStudio preset={mcpPreset} />}
+                {active === 'cost' && <CostSimulator preset={costPreset} />}
+                {active === 'schema' && <SchemaFixer preset={schemaPreset} />}
+                {active === 'prompt' && <PromptProfiler preset={promptPreset} />}
               </div>
             </div>
-          </footer>
+          </section>
 
-          <CommandMenu
-            open={cmdOpen}
-            onOpenChange={setCmdOpen}
-            onSelectTool={handleSelectTool}
-            onSelectPreset={handleSelectPreset}
-          />
-          <Toaster theme="dark" richColors position="bottom-right" />
-        </div>
-      </Tooltip.Provider>
-    </MotionConfig>
+          {/* Section 5: Man-Page Playbook Reference */}
+          <PresetCarousel onSelectPreset={handleSelectPreset} />
+        </main>
+
+        <footer className="py-8">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[var(--color-muted)] sm:px-6">
+            <span>devpose / MIT licence / 100% browser RAM</span>
+            <div className="flex flex-wrap items-center gap-5">
+              <span>shortcuts: 1–4, ⌘K</span>
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="t-link"
+              >
+                github.com/bulasmam/devpose
+              </a>
+            </div>
+          </div>
+        </footer>
+
+        <CommandMenu
+          open={cmdOpen}
+          onOpenChange={setCmdOpen}
+          onSelectTool={handleSelectTool}
+          onSelectPreset={handleSelectPreset}
+        />
+        <Toaster
+          theme="dark"
+          position="bottom-right"
+          toastOptions={{
+            style: {
+              borderRadius: '0px',
+              background: '#0f1812',
+              border: '1px solid #2a4232',
+              color: '#e4f5e8',
+              fontFamily: 'Martian Mono, monospace',
+              fontSize: '12px',
+            },
+          }}
+        />
+      </div>
+    </Tooltip.Provider>
   )
 }

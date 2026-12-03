@@ -1,51 +1,139 @@
 @import "tailwindcss";
 
+:root {
+  --color-paper: oklch(12.5% 0.012 150);
+  --color-paper-2: oklch(16% 0.016 150);
+  --color-paper-3: oklch(20.5% 0.022 150);
+  --color-ink: oklch(94% 0.03 140);
+  --color-ink-2: oklch(82% 0.05 142);
+  --color-muted: oklch(64% 0.06 145);
+  --color-rule: oklch(27% 0.028 148);
+  --color-rule-2: oklch(38% 0.045 146);
+  --color-accent: oklch(87% 0.2 142);
+  --color-accent-ink: oklch(14% 0.02 150);
+  --color-focus: oklch(87% 0.2 142);
+  --color-accent-wash: oklch(23% 0.06 145);
+
+  --glyph-0: oklch(30% 0.06 146);
+  --glyph-1: oklch(38% 0.08 145);
+  --glyph-2: oklch(47% 0.11 144);
+  --glyph-3: oklch(57% 0.14 143);
+  --glyph-4: oklch(67% 0.17 142);
+  --glyph-5: oklch(77% 0.19 142);
+  --glyph-6: oklch(86% 0.2 141);
+  --glyph-7: oklch(94% 0.12 138);
+
+  --font-display: "Martian Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-body: var(--font-display);
+  --stretch-display: 112.5%;
+  --stretch-body: 87.5%;
+  --tracking-display: -0.02em;
+}
+
 @theme {
-  --font-display: "Space Grotesk", "Onest", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: "Martian Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: "Martian Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: "Martian Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
-  html {
+  html,
+  body {
     color-scheme: dark;
-    font-family: var(--font-sans);
-    background-color: #0b0b0b;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-stretch: var(--stretch-body);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.65;
     overflow-x: clip;
   }
 
-  body {
-    overflow-x: clip;
+  h1,
+  h2,
+  h3,
+  .t-wide {
+    font-weight: 500;
+    font-stretch: var(--stretch-display);
+    letter-spacing: var(--tracking-display);
+    line-height: 1.12;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-wash);
+    color: var(--color-ink);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: #222724 #0b0b0b;
+    scrollbar-color: var(--color-rule-2) var(--color-paper);
   }
 
   :focus-visible {
-    outline: 2px solid #80fcb0;
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
 }
 
-.font-display {
-  font-family: var(--font-display);
+.t-figure {
+  font-weight: 400;
+  font-stretch: var(--stretch-display);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.t-well {
+  background-color: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
+}
+
+.t-btn-primary {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-radius: 0;
+  font-weight: 500;
+  transition: background-color 80ms steps(1), opacity 80ms steps(1);
+}
+
+.t-btn-primary:hover {
+  background-color: oklch(92% 0.19 141);
+}
+
+.t-btn-secondary {
+  background-color: transparent;
+  color: var(--color-ink-2);
+  border: 1px solid var(--color-rule-2);
+  border-radius: 0;
+  transition: background-color 80ms steps(1), border-color 80ms steps(1), color 80ms steps(1);
+}
+
+.t-btn-secondary:hover {
+  background-color: var(--color-paper-3);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.t-link {
+  color: var(--color-ink-2);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 4px;
+  transition: color 80ms steps(1);
+}
+
+.t-link:hover {
+  color: var(--color-accent);
+}
+
+.t-diff-add {
+  background-color: var(--color-accent-wash);
+  color: var(--color-ink);
+}
+
+.t-diff-del {
+  color: var(--color-muted);
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-.embla__viewport {
-  overflow: hidden;
-}
-
-.embla__container {
-  display: flex;
-  touch-action: pan-y pinch-zoom;
-}
-
-.embla__slide {
-  min-width: 0;
 }
