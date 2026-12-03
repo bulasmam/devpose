@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { Check, Copy } from 'lucide-react'
@@ -7,6 +7,7 @@ import { CommandMenu } from './components/CommandMenu'
 import { GlyphArtCanvas } from './components/GlyphArtCanvas'
 import { PresetCarousel } from './components/PresetCarousel'
 import { GlyphScrambleText, TypewriterCommand } from './components/TerminalMotion'
+import type { BpeEncodingId } from './lib/bpe'
 import { ToolId, WorkflowPreset } from './lib/presets'
 import {
   ROUTE_META,
@@ -14,14 +15,31 @@ import {
   getRouteByPath,
   getRouteByTool,
 } from './lib/routes'
-import CostSimulator, { CostPresetPayload } from './tools/CostSimulator'
-import JsonRepairStudio, { RepairPresetPayload } from './tools/JsonRepairStudio'
-import McpStudio, { McpPresetPayload } from './tools/McpStudio'
-import PromptProfiler, { PromptPresetPayload } from './tools/PromptProfiler'
-import AgentRulesSync, { RulesPresetPayload } from './tools/AgentRulesSync'
-import SchemaFixer, { SchemaPresetPayload } from './tools/SchemaFixer'
-import SseInspector, { SsePresetPayload } from './tools/SseInspector'
-import ToonConverter, { ToonPresetPayload } from './tools/ToonConverter'
+import { decodeShareHash } from './lib/share'
+
+import type { RulesPresetPayload } from './tools/AgentRulesSync'
+import type { BpePresetPayload } from './tools/BpeTokenizer'
+import type { CacheDiffPresetPayload } from './tools/CacheDiffDebugger'
+import type { CostPresetPayload } from './tools/CostSimulator'
+import type { RepairPresetPayload } from './tools/JsonRepairStudio'
+import type { McpPresetPayload } from './tools/McpStudio'
+import type { PromptPresetPayload } from './tools/PromptProfiler'
+import type { RepoPackerPresetPayload } from './tools/RepoPacker'
+import type { SchemaPresetPayload } from './tools/SchemaFixer'
+import type { SsePresetPayload } from './tools/SseInspector'
+import type { ToonPresetPayload } from './tools/ToonConverter'
+
+const McpStudio = lazy(() => import('./tools/McpStudio'))
+const CostSimulator = lazy(() => import('./tools/CostSimulator'))
+const SchemaFixer = lazy(() => import('./tools/SchemaFixer'))
+const PromptProfiler = lazy(() => import('./tools/PromptProfiler'))
+const ToonConverter = lazy(() => import('./tools/ToonConverter'))
+const JsonRepairStudio = lazy(() => import('./tools/JsonRepairStudio'))
+const AgentRulesSync = lazy(() => import('./tools/AgentRulesSync'))
+const SseInspector = lazy(() => import('./tools/SseInspector'))
+const BpeTokenizer = lazy(() => import('./tools/BpeTokenizer'))
+const CacheDiffDebugger = lazy(() => import('./tools/CacheDiffDebugger'))
+const RepoPacker = lazy(() => import('./tools/RepoPacker'))
 
 const GITHUB_URL = 'https://github.com/bulasmam/devpose'
 
@@ -97,6 +115,30 @@ const TOOLS: Array<{
     name: 'sse stream',
     tagline: 'reassemble openai, anthropic & gemini sse chunks, thinking & tool calls locally',
   },
+  {
+    id: 'bpe',
+    key: '9',
+    cmd: 'bpe',
+    path: '/bpe-tokenizer',
+    name: 'bpe tokenizer',
+    tagline: 'exact o200k_base & cl100k_base bpe boundaries, token IDs & shareable URL fragments',
+  },
+  {
+    id: 'diff',
+    key: '0',
+    cmd: 'diff',
+    path: '/cache-diff',
+    name: 'kv cache diff',
+    tagline: 'pinpoint exact bpe token where prompt caching broke & measure wasted spend',
+  },
+  {
+    id: 'repo',
+    key: 'r',
+    cmd: 'repo',
+    path: '/repo-packer',
+    name: 'repo packer',
+    tagline: 'drop a local codebase to pack into xml/markdown prompts with exact bpe counts',
+  },
 ]
 
 const HERO_COMMANDS: Array<{
@@ -106,22 +148,28 @@ const HERO_COMMANDS: Array<{
   tool?: ToolId
 }> = [
   {
+    tab: 'bpe',
+    cmd: 'npx devpose bpe prompt.txt --encoding o200k_base',
+    stdout: '# exact o200k_base vs cl100k_base token slices · 0 B uploaded',
+    tool: 'bpe',
+  },
+  {
+    tab: 'diff',
+    cmd: 'npx devpose diff turn1.json turn2.json --kv-break',
+    stdout: '# cache break detected at tok #28 (line 5) · saves $675 / 10k turns',
+    tool: 'diff',
+  },
+  {
+    tab: 'repo',
+    cmd: 'npx devpose repo ./agent-gateway --format xml',
+    stdout: '# auto-skipped .git, node_modules, .env · 100% browser RAM pack',
+    tool: 'repo',
+  },
+  {
     tab: 'mcp',
     cmd: 'npx devpose mcp --from claude --to hermes --redact',
     stdout: '# 4 servers normalized · 3 plaintext secrets redacted · 0 B uploaded',
     tool: 'mcp',
-  },
-  {
-    tab: 'cost',
-    cmd: 'npx devpose cost --turns 25 --cache 0.90',
-    stdout: '# openrouter live catalog synced · 78.4% prompt-cache savings modeled',
-    tool: 'cost',
-  },
-  {
-    tab: 'rules',
-    cmd: 'npx devpose rules CLAUDE.md --to cursor-mdc',
-    stdout: '# yaml frontmatter emitted · globs bound · rule quality lint passed',
-    tool: 'rules',
   },
   {
     tab: 'sse',
@@ -130,15 +178,9 @@ const HERO_COMMANDS: Array<{
     tool: 'sse',
   },
   {
-    tab: 'toon',
-    cmd: 'npx devpose toon traces.json --measure',
-    stdout: '# 47.2% fewer tokens vs pretty json · tabular header emitted',
-    tool: 'toon',
-  },
-  {
     tab: 'git',
     cmd: `git clone ${GITHUB_URL}.git`,
-    stdout: '# MIT licence · 8 browser utilities · zero backend dependencies',
+    stdout: '# MIT licence · 11 browser utilities · real BPE + zero telemetry',
   },
 ]
 
@@ -148,10 +190,10 @@ const DIFF_ROWS: Array<{
   text: string
 }> = [
   { line: 1, kind: 'hunk', text: '@@ how your agent workflows stay clean @@' },
-  { line: 2, kind: 'del', text: '- pasting API keys into hosted format converters' },
-  { line: 3, kind: 'del', text: '- burning tokens on verbose JSON keys and busted KV caches' },
-  { line: 4, kind: 'add', text: 'instant local MCP conversion, TOON compression & ${ENV} redaction' },
-  { line: 5, kind: 'add', text: 'OpenAI strict, Gemini schema lint & truncated LLM JSON repair' },
+  { line: 2, kind: 'del', text: '- pasting API keys, repos, or SSE logs into hosted tools' },
+  { line: 3, kind: 'del', text: '- guessing why KV prompt caching dropped or how BPE splits tokens' },
+  { line: 4, kind: 'add', text: 'exact o200k/cl100k BPE tokenizer, KV cache diff & zero-upload repo packer' },
+  { line: 5, kind: 'add', text: 'local MCP redactor, TOON optimizer, schema fixer, rules sync & SSE inspector' },
   { line: 6, kind: 'add', text: 'MIT open source at github.com/bulasmam/devpose' },
 ]
 
@@ -160,7 +202,9 @@ export default function App() {
     typeof window !== 'undefined' ? window.location.pathname : '/'
   )
   const [active, setActive] = useState<ToolId>(initialRoute.tool)
-  const [heroTab, setHeroTab] = useState<string>(initialRoute.tool === 'prompt' ? 'skill' : initialRoute.tool)
+  const [heroTab, setHeroTab] = useState<string>(
+    HERO_COMMANDS.some((c) => c.tab === initialRoute.tool) ? initialRoute.tool : 'bpe'
+  )
   const [heroCopied, setHeroCopied] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
   const workbenchRef = useRef<HTMLElement | null>(null)
@@ -173,6 +217,46 @@ export default function App() {
   const [repairPreset, setRepairPreset] = useState<RepairPresetPayload | null>(null)
   const [rulesPreset, setRulesPreset] = useState<RulesPresetPayload | null>(null)
   const [ssePreset, setSsePreset] = useState<SsePresetPayload | null>(null)
+  const [bpePreset, setBpePreset] = useState<BpePresetPayload | null>(null)
+  const [diffPreset, setDiffPreset] = useState<CacheDiffPresetPayload | null>(null)
+  const [repoPreset, setRepoPreset] = useState<RepoPackerPresetPayload | null>(null)
+
+  // Decode zero-server URL #s=... fragment on initial load
+  useEffect(() => {
+    const hash = window.location.hash
+    if (!hash.startsWith('#s=')) return
+    decodeShareHash(hash).then((snap) => {
+      if (!snap) return
+      const id = Date.now()
+      if (snap.tool === 'bpe') {
+        setBpePreset({
+          id,
+          text: snap.payload,
+          encoding: (snap.meta?.encoding as BpeEncodingId) || 'o200k_base',
+        })
+      } else if (snap.tool === 'diff') {
+        try {
+          const parsed = JSON.parse(snap.payload) as { turnA?: string; turnB?: string }
+          setDiffPreset({
+            id,
+            turnA: parsed.turnA ?? '',
+            turnB: parsed.turnB ?? '',
+          })
+        } catch {
+          return
+        }
+      } else if (snap.tool === 'prompt') {
+        setPromptPreset({ id, text: snap.payload })
+      } else if (snap.tool === 'sse') {
+        setSsePreset({ id, rawStream: snap.payload })
+      }
+      setActive(snap.tool)
+      window.setTimeout(() => {
+        workbenchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }, 120)
+      toast.info(`restored shared ${snap.tool} snapshot from URL fragment`)
+    })
+  }, [])
 
   // Sync browser back/forward history
   useEffect(() => {
@@ -195,13 +279,13 @@ export default function App() {
     if (canonEl) canonEl.setAttribute('href', `${SITE_ORIGIN}${route.path === '/' ? '' : route.path}`)
   }, [active])
 
-  // If user landed directly on a dedicated tool path (e.g. /toon-converter), jump cleanly after mount
+  // If user landed directly on a dedicated tool path (e.g. /bpe-tokenizer), scroll cleanly after mount
   useEffect(() => {
     const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/'
     if (cleanPath !== '/') {
       const timer = window.setTimeout(() => {
         workbenchRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' })
-      }, 60)
+      }, 80)
       return () => window.clearTimeout(timer)
     }
   }, [])
@@ -230,7 +314,7 @@ export default function App() {
       ) {
         return
       }
-      const match = TOOLS.find((t) => t.key === e.key)
+      const match = TOOLS.find((t) => t.key === e.key.toLowerCase())
       if (match) navigateTool(match.id, false)
     }
     window.addEventListener('keydown', onKeyDown)
@@ -255,6 +339,12 @@ export default function App() {
       setRulesPreset({ id, ...preset.rules })
     } else if (preset.tool === 'sse' && preset.sse) {
       setSsePreset({ id, ...preset.sse })
+    } else if (preset.tool === 'bpe' && preset.bpe) {
+      setBpePreset({ id, ...preset.bpe })
+    } else if (preset.tool === 'diff' && preset.diff) {
+      setDiffPreset({ id, ...preset.diff })
+    } else if (preset.tool === 'repo' && preset.repo) {
+      setRepoPreset({ id, ...preset.repo })
     }
     navigateTool(preset.tool, true)
     toast.info(`loaded ${preset.key}`)
@@ -292,7 +382,7 @@ export default function App() {
                   devpose
                 </a>
 
-                <nav aria-label="Primary navigation" className="ml-5 hidden items-center gap-3.5 text-xs lg:flex xl:gap-5">
+                <nav aria-label="Primary navigation" className="ml-5 hidden items-center gap-3 text-[11px] xl:flex">
                   {TOOLS.map((t) => (
                     <a
                       key={t.id}
@@ -301,7 +391,7 @@ export default function App() {
                         e.preventDefault()
                         navigateTool(t.id, true)
                       }}
-                      className={`transition-colors duration-75 [transition-timing-function:steps(1)] ${
+                      className={`whitespace-nowrap transition-colors duration-75 [transition-timing-function:steps(1)] ${
                         active === t.id
                           ? 'text-[var(--color-accent)]'
                           : 'text-[var(--color-ink-2)] hover:text-[var(--color-accent)]'
@@ -313,7 +403,7 @@ export default function App() {
                   ))}
                   <a
                     href="#faq"
-                    className="text-[var(--color-ink-2)] transition-colors duration-75 [transition-timing-function:steps(1)] hover:text-[var(--color-accent)]"
+                    className="whitespace-nowrap text-[var(--color-ink-2)] transition-colors duration-75 [transition-timing-function:steps(1)] hover:text-[var(--color-accent)]"
                   >
                     <span className="text-[var(--color-muted)]">? </span>faq
                   </a>
@@ -366,8 +456,8 @@ export default function App() {
                       transition={{ duration: 0.35, delay: 0.08, ease: 'easeOut' }}
                       className="mt-6 max-w-lg text-sm text-[var(--color-ink-2)] sm:text-[15px]"
                     >
-                      Eight browser-native utilities convert MCP configs, sync CLAUDE.md/Cursor rules,
-                      reassemble AI SSE streams, compress JSON to TOON, repair LLM JSON, and audit caches.
+                      Eleven browser-native utilities: exact BPE tokenizer, KV cache prefix diff,
+                      zero-upload repo packer, MCP studio, OpenRouter cost sim, TOON, rules sync &amp; SSE inspector.
                     </motion.p>
 
                     <motion.div
@@ -446,7 +536,7 @@ export default function App() {
                     </motion.div>
 
                     <div className="mt-6 text-xs text-[var(--color-muted)]">
-                      MIT licence <span className="px-2">/</span> client-side only{' '}
+                      MIT licence <span className="px-2">/</span> real BPE in RAM{' '}
                       <span className="px-2">/</span> zero telemetry
                     </div>
                   </div>
@@ -468,7 +558,7 @@ export default function App() {
                     to delete.
                   </h2>
                   <p className="max-w-md text-xs text-[var(--color-ink-2)] sm:text-sm">
-                    No server in the middle, so nothing to trust with your production tokens or schemas.
+                    No server in the middle, so nothing to trust with your codebases, tokens, or prompts.
                   </p>
                 </div>
 
@@ -519,15 +609,15 @@ export default function App() {
                 <div className="grid grid-cols-2 divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
                   <div className="p-6">
                     <div className="t-figure text-3xl text-[var(--color-accent)] sm:text-4xl">
-                      <GlyphScrambleText text="8" />
+                      <GlyphScrambleText text="11" />
                     </div>
                     <div className="mt-2 text-xs text-[var(--color-muted)]"># local utilities</div>
                   </div>
                   <div className="p-6">
                     <div className="t-figure text-3xl text-[var(--color-ink)] sm:text-4xl">
-                      <GlyphScrambleText text="5" />
+                      <GlyphScrambleText text="BPE" />
                     </div>
-                    <div className="mt-2 text-xs text-[var(--color-muted)]"># mcp agent formats</div>
+                    <div className="mt-2 text-xs text-[var(--color-muted)]"># exact o200k + cl100k</div>
                   </div>
                   <div className="p-6">
                     <div className="t-figure text-3xl text-[var(--color-ink)] sm:text-4xl">
@@ -545,7 +635,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* Section 4: Animated 8-Tool Interactive Workbench */}
+            {/* Section 4: Animated 11-Tool Interactive Workbench */}
             <section id="workbench" ref={workbenchRef} className="border-b border-[var(--color-rule)] py-16">
               <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
@@ -554,13 +644,13 @@ export default function App() {
                     <p className="mt-2 text-xs text-[var(--color-ink-2)]">{currentTool.tagline}</p>
                   </div>
                   <span className="text-xs text-[var(--color-muted)]">
-                    keys 1–8 switch tools · ⌘K palette
+                    keys 1–9, 0, r switch tools · ⌘K palette
                   </span>
                 </div>
 
                 <nav
                   aria-label="Workbench tools"
-                  className="grid grid-cols-2 divide-x divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] md:grid-cols-4"
+                  className="grid grid-cols-2 divide-x divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] sm:grid-cols-3 lg:grid-cols-4"
                 >
                   {TOOLS.map((tool) => {
                     const isSelected = tool.id === active
@@ -592,27 +682,46 @@ export default function App() {
                       </a>
                     )
                   })}
+                  <button
+                    type="button"
+                    onClick={() => setCmdOpen(true)}
+                    className="flex items-center justify-between px-3.5 py-3 text-left text-xs text-[var(--color-accent)] transition-colors duration-75 [transition-timing-function:steps(1)] hover:bg-[var(--color-paper-3)]"
+                  >
+                    <span className="truncate font-medium">playbooks / jump</span>
+                    <span className="ml-2 shrink-0 text-[11px] text-[var(--color-muted)]">[⌘K]</span>
+                  </button>
                 </nav>
 
                 <div className="border-x border-b border-[var(--color-rule)] bg-[var(--color-paper)] p-4 sm:p-6">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={active}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.18, ease: 'easeOut' }}
-                    >
-                      {active === 'mcp' && <McpStudio preset={mcpPreset} />}
-                      {active === 'cost' && <CostSimulator preset={costPreset} />}
-                      {active === 'schema' && <SchemaFixer preset={schemaPreset} />}
-                      {active === 'prompt' && <PromptProfiler preset={promptPreset} />}
-                      {active === 'toon' && <ToonConverter preset={toonPreset} />}
-                      {active === 'repair' && <JsonRepairStudio preset={repairPreset} />}
-                      {active === 'rules' && <AgentRulesSync preset={rulesPreset} />}
-                      {active === 'sse' && <SseInspector preset={ssePreset} />}
-                    </motion.div>
-                  </AnimatePresence>
+                  <Suspense
+                    fallback={
+                      <div className="py-16 text-center text-xs text-[var(--color-muted)]">
+                        # loading module in browser RAM...
+                      </div>
+                    }
+                  >
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={active}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.18, ease: 'easeOut' }}
+                      >
+                        {active === 'mcp' && <McpStudio preset={mcpPreset} />}
+                        {active === 'cost' && <CostSimulator preset={costPreset} />}
+                        {active === 'schema' && <SchemaFixer preset={schemaPreset} />}
+                        {active === 'prompt' && <PromptProfiler preset={promptPreset} />}
+                        {active === 'toon' && <ToonConverter preset={toonPreset} />}
+                        {active === 'repair' && <JsonRepairStudio preset={repairPreset} />}
+                        {active === 'rules' && <AgentRulesSync preset={rulesPreset} />}
+                        {active === 'sse' && <SseInspector preset={ssePreset} />}
+                        {active === 'bpe' && <BpeTokenizer preset={bpePreset} />}
+                        {active === 'diff' && <CacheDiffDebugger preset={diffPreset} />}
+                        {active === 'repo' && <RepoPacker preset={repoPreset} />}
+                      </motion.div>
+                    </AnimatePresence>
+                  </Suspense>
                 </div>
               </div>
             </section>

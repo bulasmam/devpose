@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 import { toast } from 'sonner'
+import { FileDropZone } from '../components/FileDropZone'
 import {
   SAMPLE_ANTHROPIC_SSE,
   SAMPLE_GEMINI_SSE,
@@ -148,24 +149,31 @@ export default function SseInspector({ preset }: SseInspectorProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="t-well flex flex-col lg:col-span-5">
-          <div className="flex items-center justify-between border-b border-[var(--color-rule-2)] px-4 py-2 text-xs text-[var(--color-muted)]">
-            <span>stdin · raw text/event-stream</span>
-            <span>{rawStream.split(/\r?\n/).length} lines</span>
-          </div>
-          <textarea
-            aria-label="Raw text/event-stream SSE log"
-            value={rawStream}
-            onChange={(e) => setRawStream(e.target.value)}
-            spellCheck={false}
-            placeholder="Paste OpenAI, Anthropic, Gemini, or OpenRouter SSE frames (data: {...})..."
-            className="min-h-[360px] w-full flex-1 resize-none bg-[var(--color-paper)] p-4 text-xs leading-relaxed text-[var(--color-ink)] focus:outline-none"
-          />
-          {result.errors.length > 0 && (
-            <div className="border-t border-[var(--color-rule-2)] bg-[var(--color-paper-2)] px-4 py-2 text-xs text-[var(--color-accent)]">
-              ! {result.errors[0]}
+        <div className="lg:col-span-5">
+          <FileDropZone
+            label="load .log / .txt stream"
+            onFileText={(content) => setRawStream(content)}
+          >
+            <div className="t-well flex flex-col">
+              <div className="flex items-center justify-between border-b border-[var(--color-rule-2)] px-4 py-2 text-xs text-[var(--color-muted)]">
+                <span>stdin · raw text/event-stream</span>
+                <span>{rawStream.split(/\r?\n/).length} lines</span>
+              </div>
+              <textarea
+                aria-label="Raw text/event-stream SSE log"
+                value={rawStream}
+                onChange={(e) => setRawStream(e.target.value)}
+                spellCheck={false}
+                placeholder="Paste OpenAI, Anthropic, Gemini, or OpenRouter SSE frames (data: {...})..."
+                className="min-h-[360px] w-full flex-1 resize-none bg-[var(--color-paper)] p-4 text-xs leading-relaxed text-[var(--color-ink)] focus:outline-none"
+              />
+              {result.errors.length > 0 && (
+                <div className="border-t border-[var(--color-rule-2)] bg-[var(--color-paper-2)] px-4 py-2 text-xs text-[var(--color-accent)]">
+                  ! {result.errors[0]}
+                </div>
+              )}
             </div>
-          )}
+          </FileDropZone>
         </div>
 
         <div className="t-well flex flex-col lg:col-span-7">

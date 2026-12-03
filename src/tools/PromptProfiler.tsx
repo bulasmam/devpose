@@ -13,6 +13,7 @@ import {
 import { Check, Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { InfoTooltip } from '../components/ui/RadixPrimitives'
+import { FileDropZone } from '../components/FileDropZone'
 import { SAMPLE_SKILL_MD, profilePrompt } from '../lib/prompt'
 
 const WINDOWS = [
@@ -88,47 +89,54 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-      <div className="t-well flex flex-col lg:col-span-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-rule-2)] px-4 py-2 text-xs">
-          <span className="text-[var(--color-muted)]">stdin · SKILL.md / AGENTS.md</span>
-          <div className="flex items-center gap-2">
-            {hasPrefixCacheBuster && (
-              <button
-                type="button"
-                onClick={handleStripDynamicLines}
-                className="t-btn-primary px-2.5 py-1 text-xs"
-              >
-                strip dynamic lines
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={handleCopy}
-              aria-label="Copy prompt text"
-              className="inline-flex items-center gap-1 border border-[var(--color-rule)] bg-[var(--color-paper)] px-2.5 py-1 text-xs text-[var(--color-ink-2)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
-            >
-              {copied ? <Check className="h-3 w-3 text-[var(--color-accent)]" /> : <Copy className="h-3 w-3" />}
-              {copied ? 'ok' : 'copy'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setText(SAMPLE_SKILL_MD)
-                toast.info('reset SKILL.md sample')
-              }}
-              className="t-btn-secondary px-2.5 py-1 text-xs"
-            >
-              reset
-            </button>
+      <div className="lg:col-span-6">
+        <FileDropZone
+          label="load SKILL.md / AGENTS.md"
+          onFileText={(content) => setText(content)}
+        >
+          <div className="t-well flex flex-col">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-rule-2)] px-4 py-2 text-xs">
+              <span className="text-[var(--color-muted)]">stdin · SKILL.md / AGENTS.md</span>
+              <div className="flex items-center gap-2">
+                {hasPrefixCacheBuster && (
+                  <button
+                    type="button"
+                    onClick={handleStripDynamicLines}
+                    className="t-btn-primary px-2.5 py-1 text-xs"
+                  >
+                    strip dynamic lines
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  aria-label="Copy prompt text"
+                  className="inline-flex items-center gap-1 border border-[var(--color-rule)] bg-[var(--color-paper)] px-2.5 py-1 text-xs text-[var(--color-ink-2)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+                >
+                  {copied ? <Check className="h-3 w-3 text-[var(--color-accent)]" /> : <Copy className="h-3 w-3" />}
+                  {copied ? 'ok' : 'copy'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setText(SAMPLE_SKILL_MD)
+                    toast.info('reset SKILL.md sample')
+                  }}
+                  className="t-btn-secondary px-2.5 py-1 text-xs"
+                >
+                  reset
+                </button>
+              </div>
+            </div>
+            <textarea
+              aria-label="Prompt or SKILL.md editor"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              spellCheck={false}
+              className="min-h-[480px] w-full flex-1 resize-none bg-[var(--color-paper)] p-4 text-xs leading-relaxed text-[var(--color-ink)] focus:outline-none"
+            />
           </div>
-        </div>
-        <textarea
-          aria-label="Prompt or SKILL.md editor"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          spellCheck={false}
-          className="min-h-[480px] w-full flex-1 resize-none bg-[var(--color-paper)] p-4 text-xs leading-relaxed text-[var(--color-ink)] focus:outline-none"
-        />
+        </FileDropZone>
       </div>
 
       <div className="space-y-4 lg:col-span-6">

@@ -1,4 +1,15 @@
-export type ToolId = 'mcp' | 'cost' | 'schema' | 'prompt' | 'toon' | 'repair' | 'rules' | 'sse'
+export type ToolId =
+  | 'mcp'
+  | 'cost'
+  | 'schema'
+  | 'prompt'
+  | 'toon'
+  | 'repair'
+  | 'rules'
+  | 'sse'
+  | 'bpe'
+  | 'diff'
+  | 'repo'
 
 export interface RouteSeoMeta {
   id: ToolId | 'home'
@@ -20,9 +31,9 @@ export const ROUTE_META: RouteSeoMeta[] = [
     tool: 'mcp',
     title: 'DevPose — Free Client-Side AI & Agent Developer Workbench',
     description:
-      'Open-source, 100% browser-side utilities for AI engineers: MCP config converter, OpenRouter cache cost calculator, OpenAI strict schema fixer, SKILL.md profiler, TOON converter, LLM JSON repair, Agent Rules sync, and SSE stream inspector.',
+      'Open-source, 100% browser-side workbench for AI engineers: Visual BPE Tokenizer, KV Cache Prefix Diff Debugger, Browser Repo-to-Prompt Packer, MCP Studio, OpenRouter Cost Sim, Strict Schema Fixer, TOON, JSON Repair, Agent Rules Sync & SSE Inspector.',
     keywords:
-      'AI developer tools, MCP config converter, OpenRouter cost calculator, OpenAI strict schema fixer, JSON to TOON converter, fix broken LLM JSON, CLAUDE.md to Cursor mdc, OpenAI Anthropic SSE stream inspector',
+      'AI developer tools, visual BPE tokenizer o200k_base, KV prompt cache diff debugger, browser repo to prompt packer, MCP config converter, OpenRouter cost calculator, JSON to TOON, fix broken LLM JSON, CLAUDE.md to Cursor mdc',
     h1Lead: 'Your agent stack, audited in one local shell.',
     faqs: [
       {
@@ -204,6 +215,69 @@ export const ROUTE_META: RouteSeoMeta[] = [
       {
         q: 'How are fragmented streaming tool-call arguments reconstructed?',
         a: 'Partial tool argument deltas are stitched by tool index or block ID, validated with JSON.parse, and formatted side-by-side with full token usage and stop reasons.',
+      },
+    ],
+  },
+  {
+    id: 'bpe',
+    path: '/bpe-tokenizer',
+    tool: 'bpe',
+    title: 'Visual BPE Tokenizer (o200k_base & cl100k_base Token Counter) | DevPose',
+    description:
+      'Count exact o200k_base (GPT-4o/4.1/5) and cl100k_base BPE tokens directly in browser RAM. Inspect color-coded token boundaries, exact token IDs, and UTF-8 bytes without sending text anywhere.',
+    keywords:
+      'BPE tokenizer online, o200k_base token counter, cl100k_base tokenizer, tiktokenizer privacy alternative, visual LLM token boundary inspector',
+    h1Lead: 'Inspect exact o200k & cl100k BPE token boundaries locally.',
+    faqs: [
+      {
+        q: 'Are token counts exact or rough estimates?',
+        a: 'They use the real BPE merge tables from gpt-tokenizer (o200k_base and cl100k_base) lazily loaded inside browser memory, yielding exact token IDs and byte-level boundaries.',
+      },
+      {
+        q: 'How does Zero-Server Share URL work without a backend?',
+        a: 'DevPose compresses your snapshot into the URL #fragment using native browser Deflate compression. Browsers never transmit URL hash fragments in HTTP requests.',
+      },
+    ],
+  },
+  {
+    id: 'diff',
+    path: '/cache-diff',
+    tool: 'diff',
+    title: 'KV Prompt Cache Prefix Diff Debugger & Cost Waste Calculator | DevPose',
+    description:
+      'Compare Turn 1 vs Turn 2 prompts token-by-token using real BPE IDs to pinpoint the exact line and token where KV prompt caching broke and calculate wasted spend.',
+    keywords:
+      'KV prompt cache debugger, prompt caching miss analyzer, compare turn 1 turn 2 LLM prompt prefix, Claude Anthropic OpenAI cache break finder',
+    h1Lead: 'Pinpoint the exact BPE token where your KV prompt cache broke.',
+    faqs: [
+      {
+        q: 'How does the KV Cache Diff Debugger find the break point?',
+        a: 'It encodes both Turn 1 and Turn 2 into exact BPE token IDs, computes the longest common token prefix, maps the divergence back to line/column, and flags timestamps, UUIDs, or shuffled tool arrays.',
+      },
+      {
+        q: 'How is wasted spend per 10k turns calculated?',
+        a: 'Every Turn 1 token past the break point loses its KV cache read discount (for example $3.00 vs $0.30/1M on Claude Sonnet 4.6), multiplying cost across thousands of agent loops.',
+      },
+    ],
+  },
+  {
+    id: 'repo',
+    path: '/repo-packer',
+    tool: 'repo',
+    title: 'Browser Repo-to-Prompt Packer (XML, Markdown, Exact BPE Tokens) | DevPose',
+    description:
+      'Drop any local code folder to pack it into a clean XML, Markdown, or token-tree prompt directly in browser RAM. Auto-skips node_modules, .git, lockfiles, binaries, and .env secrets.',
+    keywords:
+      'repo to prompt browser tool, online repomix alternative zero upload, codebase to XML for Claude, pack local folder tokens for LLM',
+    h1Lead: 'Pack any local repository into an LLM prompt with zero uploads.',
+    faqs: [
+      {
+        q: 'Are my local source files ever uploaded when using Repo Packer?',
+        a: 'Never. Chromium/Firefox folder selection and drag-and-drop APIs read files strictly inside browser memory, auto-skipping .git, node_modules, binaries, and .env secret files.',
+      },
+      {
+        q: 'Which output formats are supported?',
+        a: 'Export frontier-optimized XML (<repository><directory_tree><files>), fenced Markdown sections, or a compact token-weight manifest with context window fit meters (128K, 200K, 1M).',
       },
     ],
   },

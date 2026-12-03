@@ -3,7 +3,19 @@ import type { ToolId } from '../lib/routes'
 
 export type SculptureMode = ToolId
 
-const SHAPES: SculptureMode[] = ['mcp', 'cost', 'schema', 'prompt', 'toon', 'repair', 'rules', 'sse']
+const SHAPES: SculptureMode[] = [
+  'mcp',
+  'cost',
+  'schema',
+  'prompt',
+  'toon',
+  'repair',
+  'rules',
+  'sse',
+  'bpe',
+  'diff',
+  'repo',
+]
 
 const SHAPE_LABELS: Record<SculptureMode, string> = {
   mcp: 'trefoil-knot',
@@ -14,6 +26,9 @@ const SHAPE_LABELS: Record<SculptureMode, string> = {
   repair: 'braided-ring',
   rules: 'lattice-grid',
   sse: 'wave-ribbon',
+  bpe: 'token-prism',
+  diff: 'split-helix',
+  repo: 'tree-lattice',
 }
 
 const CORPUS =
@@ -284,7 +299,7 @@ export function GlyphArtCanvas({ mode = 'mcp' }: GlyphArtCanvasProps) {
         // Faceted Torus Matrix + Inner Orbital Ring
         sampleTorus(0.84, 0.31, false, cosY, sinY, cosX, sinX, scale)
         sampleTorus(0.36, 0.12, true, cosY, sinY, cosX, sinX, scale)
-      } else if (activeMode === 'rules') {
+      } else if (activeMode === 'rules' || activeMode === 'repo') {
         // 3D Octahedral / Cubic Lattice Cage
         const s = 0.78
         const segs = 28
@@ -316,7 +331,7 @@ export function GlyphArtCanvas({ mode = 'mcp' }: GlyphArtCanvasProps) {
             plotPoint(px, py, pz, px / len, py / len, pz / len, cosY, sinY, cosX, sinX, scale)
           }
         }
-      } else if (activeMode === 'sse') {
+      } else if (activeMode === 'sse' || activeMode === 'bpe') {
         // 3D Sinusoidal Harmonic Wave Surface
         const uSteps = 44
         const vSteps = 22

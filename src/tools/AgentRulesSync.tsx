@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Check, Copy, Download } from 'lucide-react'
 import { toast } from 'sonner'
+import { FileDropZone } from '../components/FileDropZone'
 import { ToggleSwitch } from '../components/ui/RadixPrimitives'
 import {
   RULE_FORMAT_INFO,
@@ -166,21 +167,26 @@ export default function AgentRulesSync({ preset }: AgentRulesSyncProps) {
       )}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="t-well flex flex-col">
-          <div className="flex items-center justify-between border-b border-[var(--color-rule-2)] px-4 py-2 text-xs text-[var(--color-muted)]">
-            <span>stdin · detected {RULE_FORMAT_INFO[result.detectedFormat].label}</span>
-            <span>
-              ~{result.tokens} tok · {result.lines} lines
-            </span>
+        <FileDropZone
+          label="load rules file"
+          onFileText={(content) => handleInputChange(content)}
+        >
+          <div className="t-well flex flex-col">
+            <div className="flex items-center justify-between border-b border-[var(--color-rule-2)] px-4 py-2 text-xs text-[var(--color-muted)]">
+              <span>stdin · detected {RULE_FORMAT_INFO[result.detectedFormat].label}</span>
+              <span>
+                ~{result.tokens} tok · {result.lines} lines
+              </span>
+            </div>
+            <textarea
+              aria-label="Agent rules Markdown or MDC input"
+              value={rawInput}
+              onChange={(e) => handleInputChange(e.target.value)}
+              spellCheck={false}
+              className="min-h-[340px] w-full flex-1 resize-none bg-[var(--color-paper)] p-4 text-xs leading-relaxed text-[var(--color-ink)] focus:outline-none"
+            />
           </div>
-          <textarea
-            aria-label="Agent rules Markdown or MDC input"
-            value={rawInput}
-            onChange={(e) => handleInputChange(e.target.value)}
-            spellCheck={false}
-            className="min-h-[340px] w-full flex-1 resize-none bg-[var(--color-paper)] p-4 text-xs leading-relaxed text-[var(--color-ink)] focus:outline-none"
-          />
-        </div>
+        </FileDropZone>
 
         <div className="t-well flex flex-col">
           <div className="flex items-center justify-between border-b border-[var(--color-rule-2)] px-4 py-2 text-xs">

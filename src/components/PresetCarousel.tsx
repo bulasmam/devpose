@@ -42,6 +42,18 @@ const SYNOPSIS_MAP: Record<string, { cmd: string; flags: string }> = {
     cmd: 'devpose sse',
     flags: 'stream.log --reassemble',
   },
+  'bpe-multilingual-inspect': {
+    cmd: 'devpose bpe',
+    flags: '--encoding o200k_base --visual',
+  },
+  'kv-cache-timestamp-diff': {
+    cmd: 'devpose diff',
+    flags: 'turn1.txt turn2.txt --kv-break',
+  },
+  'repo-pack-demo-xml': {
+    cmd: 'devpose repo',
+    flags: './agent-gateway --format xml',
+  },
 }
 
 /**

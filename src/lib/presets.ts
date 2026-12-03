@@ -1,3 +1,5 @@
+import { BpeEncodingId, SAMPLE_BPE_TEXT } from './bpe'
+import { SAMPLE_CACHE_TIMESTAMP_BREAK } from './cacheDiff'
 import { AgentFormat, SAMPLE_CODEX_TOML, SAMPLE_MCP_INPUT } from './mcp'
 import { SimulationParams } from './pricing'
 import { SAMPLE_SKILL_MD } from './prompt'
@@ -9,6 +11,8 @@ import type { ToolId } from './routes'
 export type { ToolId } from './routes'
 export {
   SAMPLE_AGENT_RULES,
+  SAMPLE_BPE_TEXT,
+  SAMPLE_CACHE_TIMESTAMP_BREAK,
   SAMPLE_CURSOR_MDC,
   SAMPLE_ANTHROPIC_SSE,
   SAMPLE_GEMINI_SSE,
@@ -52,6 +56,17 @@ export interface WorkflowPreset {
   }
   sse?: {
     rawStream: string
+  }
+  bpe?: {
+    text: string
+    encoding?: BpeEncodingId
+  }
+  diff?: {
+    turnA: string
+    turnB: string
+  }
+  repo?: {
+    loadDemo: boolean
   }
 }
 
@@ -201,6 +216,41 @@ export const WORKFLOW_PRESETS: WorkflowPreset[] = [
     accent: 'emerald',
     sse: {
       rawStream: SAMPLE_ANTHROPIC_SSE,
+    },
+  },
+  {
+    key: 'bpe-multilingual-inspect',
+    tool: 'bpe',
+    badge: 'Exact BPE',
+    title: 'Inspect o200k vs cl100k BPE Boundaries',
+    description: 'Visualize real BPE slices, integer IDs & Turkish/Unicode compression across encodings.',
+    accent: 'emerald',
+    bpe: {
+      text: SAMPLE_BPE_TEXT,
+      encoding: 'o200k_base',
+    },
+  },
+  {
+    key: 'kv-cache-timestamp-diff',
+    tool: 'diff',
+    badge: 'KV Cache Diff',
+    title: 'Find Exact KV Cache Break Between Turns',
+    description: 'Diff Turn 1 vs Turn 2 by real BPE token IDs and compute wasted uncached spend.',
+    accent: 'rose',
+    diff: {
+      turnA: SAMPLE_CACHE_TIMESTAMP_BREAK.turnA,
+      turnB: SAMPLE_CACHE_TIMESTAMP_BREAK.turnB,
+    },
+  },
+  {
+    key: 'repo-pack-demo-xml',
+    tool: 'repo',
+    badge: 'Repo Packer',
+    title: 'Pack Codebase into XML with Exact BPE Tokens',
+    description: 'Preview folder-tree packing, auto-skip .git/.env/lockfiles, and export LLM prompts.',
+    accent: 'sky',
+    repo: {
+      loadDemo: true,
     },
   },
 ]

@@ -118,7 +118,7 @@ function maskValue(val: string): string {
 function scanSecrets(servers: NormalizedMcpServer[]): SecretFinding[] {
   const findings: SecretFinding[] = []
   const inspectPair = (server: string, key: string, rawVal: string) => {
-    if (!rawVal || rawVal.startsWith('${') || rawVal.startsWith('<')) return
+    if (!rawVal || rawVal.startsWith('${') || rawVal.startsWith('<') || /\$\{[A-Z0-9_]+\}/.test(rawVal)) return
     let matched = false
     for (const { rule, regex } of SECRET_PATTERNS) {
       regex.lastIndex = 0
