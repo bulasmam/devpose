@@ -26,6 +26,14 @@ const SYNOPSIS_MAP: Record<string, { cmd: string; flags: string }> = {
     cmd: 'devpose lint',
     flags: 'SKILL.md --check-kv-prefix',
   },
+  'json-to-toon-traces': {
+    cmd: 'devpose toon',
+    flags: 'traces.json --tabular',
+  },
+  'repair-truncated-zod': {
+    cmd: 'devpose repair',
+    flags: 'llm-output.txt --emit zod',
+  },
 }
 
 /**
@@ -55,7 +63,7 @@ export function PresetCarousel({ onSelectPreset }: PresetCarouselProps) {
                 initial={{ opacity: 0, x: -12 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.22, delay: idx * 0.05, ease: 'easeOut' }}
+                transition={{ duration: 0.22, delay: idx * 0.04, ease: 'easeOut' }}
                 className="group flex w-full flex-col justify-between gap-2 px-3 py-4 text-left transition-colors duration-75 [transition-timing-function:steps(1)] hover:bg-[var(--color-accent-wash)] lg:flex-row lg:items-center lg:gap-6"
               >
                 <div className="t-wide flex flex-wrap items-baseline gap-2.5 text-sm sm:text-base">

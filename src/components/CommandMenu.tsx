@@ -16,10 +16,12 @@ const TOOL_COMMANDS: Array<{
   shortcut: string
   hint: string
 }> = [
-  { id: 'mcp', name: 'devpose mcp', shortcut: '1', hint: 'convert + scan secrets' },
-  { id: 'cost', name: 'devpose cost', shortcut: '2', hint: 'openrouter cache model' },
-  { id: 'schema', name: 'devpose schema', shortcut: '3', hint: 'openai strict / gemini fix' },
-  { id: 'prompt', name: 'devpose lint', shortcut: '4', hint: 'SKILL.md prefix profiler' },
+  { id: 'mcp', name: 'devpose mcp', shortcut: '1', hint: '/mcp-converter · secrets + configs' },
+  { id: 'cost', name: 'devpose cost', shortcut: '2', hint: '/agent-cost-calculator · openrouter' },
+  { id: 'schema', name: 'devpose schema', shortcut: '3', hint: '/tool-schema-fixer · strict mode' },
+  { id: 'prompt', name: 'devpose lint', shortcut: '4', hint: '/skill-md-profiler · kv prefix' },
+  { id: 'toon', name: 'devpose toon', shortcut: '5', hint: '/toon-converter · cut json tokens' },
+  { id: 'repair', name: 'devpose repair', shortcut: '6', hint: '/json-repair · zod + pydantic gen' },
 ]
 
 export function CommandMenu({
@@ -68,7 +70,7 @@ export function CommandMenu({
                 <span className="text-xs text-[var(--color-accent)]">$</span>
                 <Command.Input
                   autoFocus
-                  placeholder="type command, tool, or playbook..."
+                  placeholder="type command, route, or playbook..."
                   className="w-full bg-transparent text-xs text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:outline-none"
                 />
                 <span className="border border-[var(--color-rule)] bg-[var(--color-paper)] px-1.5 py-0.5 text-[10px] text-[var(--color-muted)]">
@@ -82,7 +84,7 @@ export function CommandMenu({
                 </Command.Empty>
 
                 <Command.Group
-                  heading="# tools"
+                  heading="# tools (keys 1-6)"
                   className="px-2 py-1 text-[11px] text-[var(--color-muted)]"
                 >
                   {TOOL_COMMANDS.map((tool) => (

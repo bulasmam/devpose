@@ -1,0 +1,15 @@
+# DevPose
+
+> Free, MIT open-source, 100% browser-side workbench for AI and coding-agent engineers. Zero telemetry and zero backend uploads.
+
+Live URL: https://devpose.net
+Source Code: https://github.com/bulasmam/devpose
+
+## Included Browser Utilities
+
+- [MCP Config Converter & Secret Scanner](https://devpose.net/mcp-converter): Convert MCP configs between Claude Code (.mcp.json), Cursor (.cursor/mcp.json), Windsurf, OpenAI Codex CLI (config.toml), and Hermes Agent (config.yaml), reorder/toggle servers, estimate context bloat, and redact leaked API keys to `${ENV_VAR}` placeholders.
+- [Agent Cost & Prompt Cache Simulator](https://devpose.net/agent-cost-calculator): Calculate multi-turn coding-agent token costs using live OpenRouter `/api/v1/models` pricing, KV prompt-cache hit ratios, and reasoning output multipliers.
+- [Tool JSON Schema Fixer](https://devpose.net/tool-schema-fixer): Validate and auto-fix JSON Schemas or TypeScript interfaces for OpenAI Strict Mode (`additionalProperties: false`, required nullable fields), Anthropic Tool Use, and Gemini Function Calling.
+- [SKILL.md & System Prompt Profiler](https://devpose.net/skill-md-profiler): Analyze Markdown section token distribution across 32K-1M context windows and catch prefix-cache-busting timestamps or session UUIDs.
+- [JSON to TOON Converter](https://devpose.net/toon-converter): Bidirectional converter between JSON and TOON (Token-Oriented Object Notation) with live JSON vs YAML vs TOON token reduction metrics.
+- [LLM JSON Repair & Schema Generator](https://devpose.net/json-repair): Repair truncated or malformed LLM JSON output (markdown fences, trailing commas, comments, single quotes, Python True/False/None, unclosed brackets) and emit TypeScript interfaces, Zod schemas, or Pydantic v2 models.

@@ -8,10 +8,18 @@ import { GlyphArtCanvas } from './components/GlyphArtCanvas'
 import { PresetCarousel } from './components/PresetCarousel'
 import { GlyphScrambleText, TypewriterCommand } from './components/TerminalMotion'
 import { ToolId, WorkflowPreset } from './lib/presets'
+import {
+  ROUTE_META,
+  SITE_ORIGIN,
+  getRouteByPath,
+  getRouteByTool,
+} from './lib/routes'
 import CostSimulator, { CostPresetPayload } from './tools/CostSimulator'
+import JsonRepairStudio, { RepairPresetPayload } from './tools/JsonRepairStudio'
 import McpStudio, { McpPresetPayload } from './tools/McpStudio'
 import PromptProfiler, { PromptPresetPayload } from './tools/PromptProfiler'
 import SchemaFixer, { SchemaPresetPayload } from './tools/SchemaFixer'
+import ToonConverter, { ToonPresetPayload } from './tools/ToonConverter'
 
 const GITHUB_URL = 'https://github.com/bulasmam/devpose'
 
@@ -19,6 +27,7 @@ const TOOLS: Array<{
   id: ToolId
   key: string
   cmd: string
+  path: string
   name: string
   tagline: string
 }> = [
@@ -26,29 +35,49 @@ const TOOLS: Array<{
     id: 'mcp',
     key: '1',
     cmd: 'mcp',
-    name: 'mcp config studio',
+    path: '/mcp-converter',
+    name: 'mcp studio',
     tagline: 'convert claude, cursor, windsurf, codex & hermes configs + scan secrets',
   },
   {
     id: 'cost',
     key: '2',
     cmd: 'cost',
-    name: 'agent cost & cache sim',
+    path: '/agent-cost-calculator',
+    name: 'cost & cache',
     tagline: 'model multi-turn openrouter pricing & kv prompt-cache savings',
   },
   {
     id: 'schema',
     key: '3',
     cmd: 'schema',
-    name: 'tool schema fixer',
+    path: '/tool-schema-fixer',
+    name: 'schema fixer',
     tagline: 'audit & fix json schema or ts interfaces for openai strict, anthropic & gemini',
   },
   {
     id: 'prompt',
     key: '4',
     cmd: 'skill',
-    name: 'SKILL.md profiler',
+    path: '/skill-md-profiler',
+    name: 'SKILL.md lint',
     tagline: 'inspect section token budgets and strip cache-busting lines from prefixes',
+  },
+  {
+    id: 'toon',
+    key: '5',
+    cmd: 'toon',
+    path: '/toon-converter',
+    name: 'json <-> toon',
+    tagline: 'compress structured json arrays into toon and cut llm input tokens by 35-55%',
+  },
+  {
+    id: 'repair',
+    key: '6',
+    cmd: 'repair',
+    path: '/json-repair',
+    name: 'json repair',
+    tagline: 'fix malformed or truncated llm json and generate typescript, zod & pydantic v2',
   },
 ]
 
@@ -77,15 +106,21 @@ const HERO_COMMANDS: Array<{
     tool: 'schema',
   },
   {
-    tab: 'skill',
-    cmd: 'npx devpose lint SKILL.md --check-kv-prefix',
-    stdout: '# caught 2 cache-busting lines (timestamp + uuid) in static prefix',
-    tool: 'prompt',
+    tab: 'toon',
+    cmd: 'npx devpose toon traces.json --measure',
+    stdout: '# 47.2% fewer tokens vs pretty json · tabular header emitted',
+    tool: 'toon',
+  },
+  {
+    tab: 'repair',
+    cmd: 'npx devpose repair llm.out --emit zod',
+    stdout: '# stripped markdown fence, trailing commas & closed 2 unclosed braces',
+    tool: 'repair',
   },
   {
     tab: 'git',
     cmd: `git clone ${GITHUB_URL}.git`,
-    stdout: '# MIT licence · vite + react + typescript · self-host in 10 seconds',
+    stdout: '# MIT licence · 6 browser utilities · zero backend dependencies',
   },
 ]
 
@@ -94,17 +129,20 @@ const DIFF_ROWS: Array<{
   kind: 'hunk' | 'del' | 'add'
   text: string
 }> = [
-  { line: 1, kind: 'hunk', text: '@@ how your agent configs stay clean @@' },
+  { line: 1, kind: 'hunk', text: '@@ how your agent workflows stay clean @@' },
   { line: 2, kind: 'del', text: '- pasting API keys into hosted format converters' },
-  { line: 3, kind: 'del', text: '- guessing multi-turn prompt cache bills by hand' },
-  { line: 4, kind: 'add', text: 'instant local MCP conversion & ${ENV} redaction' },
-  { line: 5, kind: 'add', text: 'OpenAI strict, Anthropic & Gemini schema lint' },
-  { line: 6, kind: 'add', text: 'source under the MIT licence at bulasmam/devpose' },
+  { line: 3, kind: 'del', text: '- burning tokens on verbose JSON keys and busted KV caches' },
+  { line: 4, kind: 'add', text: 'instant local MCP conversion, TOON compression & ${ENV} redaction' },
+  { line: 5, kind: 'add', text: 'OpenAI strict, Gemini schema lint & truncated LLM JSON repair' },
+  { line: 6, kind: 'add', text: 'MIT open source at github.com/bulasmam/devpose' },
 ]
 
 export default function App() {
-  const [active, setActive] = useState<ToolId>('mcp')
-  const [heroTab, setHeroTab] = useState<string>('mcp')
+  const initialRoute = getRouteByPath(
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  )
+  const [active, setActive] = useState<ToolId>(initialRoute.tool)
+  const [heroTab, setHeroTab] = useState<string>(initialRoute.tool === 'prompt' ? 'skill' : initialRoute.tool)
   const [heroCopied, setHeroCopied] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
   const workbenchRef = useRef<HTMLElement | null>(null)
@@ -113,6 +151,51 @@ export default function App() {
   const [costPreset, setCostPreset] = useState<CostPresetPayload | null>(null)
   const [schemaPreset, setSchemaPreset] = useState<SchemaPresetPayload | null>(null)
   const [promptPreset, setPromptPreset] = useState<PromptPresetPayload | null>(null)
+  const [toonPreset, setToonPreset] = useState<ToonPresetPayload | null>(null)
+  const [repairPreset, setRepairPreset] = useState<RepairPresetPayload | null>(null)
+
+  // Sync browser back/forward history
+  useEffect(() => {
+    const onPopState = () => {
+      const route = getRouteByPath(window.location.pathname)
+      setActive(route.tool)
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  // Keep <title>, <meta description>, and <link rel="canonical"> updated dynamically
+  useEffect(() => {
+    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/'
+    const route = cleanPath === '/' ? ROUTE_META[0] : getRouteByTool(active)
+    document.title = route.title
+    const descEl = document.querySelector('meta[name="description"]')
+    if (descEl) descEl.setAttribute('content', route.description)
+    const canonEl = document.querySelector('link[rel="canonical"]')
+    if (canonEl) canonEl.setAttribute('href', `${SITE_ORIGIN}${route.path === '/' ? '' : route.path}`)
+  }, [active])
+
+  // If user landed directly on a dedicated tool path (e.g. /toon-converter), jump cleanly after mount
+  useEffect(() => {
+    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/'
+    if (cleanPath !== '/') {
+      const timer = window.setTimeout(() => {
+        workbenchRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' })
+      }, 60)
+      return () => window.clearTimeout(timer)
+    }
+  }, [])
+
+  const navigateTool = (tool: ToolId, scroll = false) => {
+    setActive(tool)
+    const targetRoute = getRouteByTool(tool)
+    if (window.location.pathname !== targetRoute.path) {
+      window.history.pushState({}, '', targetRoute.path)
+    }
+    if (scroll) {
+      workbenchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -128,20 +211,11 @@ export default function App() {
         return
       }
       const match = TOOLS.find((t) => t.key === e.key)
-      if (match) setActive(match.id)
+      if (match) navigateTool(match.id, false)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
-
-  const scrollToWorkbench = () => {
-    workbenchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  const handleSelectTool = (tool: ToolId) => {
-    setActive(tool)
-    scrollToWorkbench()
-  }
 
   const handleSelectPreset = (preset: WorkflowPreset) => {
     const id = Date.now() + Math.floor(Math.random() * 1000)
@@ -153,14 +227,18 @@ export default function App() {
       setSchemaPreset({ id, ...preset.schema })
     } else if (preset.tool === 'prompt' && preset.prompt) {
       setPromptPreset({ id, ...preset.prompt })
+    } else if (preset.tool === 'toon' && preset.toon) {
+      setToonPreset({ id, ...preset.toon })
+    } else if (preset.tool === 'repair' && preset.repair) {
+      setRepairPreset({ id, ...preset.repair })
     }
-    setActive(preset.tool)
+    navigateTool(preset.tool, true)
     toast.info(`loaded ${preset.key}`)
-    scrollToWorkbench()
   }
 
   const currentHeroCmd = HERO_COMMANDS.find((c) => c.tab === heroTab) ?? HERO_COMMANDS[0]
   const currentTool = TOOLS.find((t) => t.id === active) ?? TOOLS[0]
+  const activeSeo = getRouteByTool(active)
 
   const copyHeroCmd = async () => {
     await navigator.clipboard.writeText(currentHeroCmd.cmd)
@@ -178,18 +256,27 @@ export default function App() {
             <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-4 sm:px-6">
               <div className="flex h-full items-center">
                 <a
-                  href="#top"
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    window.history.pushState({}, '', '/')
+                    setActive('mcp')
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                  }}
                   className="flex h-full items-center bg-[var(--color-accent)] px-4 text-xs font-medium text-[var(--color-accent-ink)]"
                 >
                   devpose
                 </a>
 
-                <nav aria-label="Primary navigation" className="ml-6 hidden items-center gap-6 text-xs md:flex">
+                <nav aria-label="Primary navigation" className="ml-6 hidden items-center gap-5 text-xs lg:flex">
                   {TOOLS.map((t) => (
-                    <button
+                    <a
                       key={t.id}
-                      type="button"
-                      onClick={() => handleSelectTool(t.id)}
+                      href={t.path}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        navigateTool(t.id, true)
+                      }}
                       className={`transition-colors duration-75 [transition-timing-function:steps(1)] ${
                         active === t.id
                           ? 'text-[var(--color-accent)]'
@@ -198,13 +285,13 @@ export default function App() {
                     >
                       <span className="text-[var(--color-muted)]">{t.key} </span>
                       {t.cmd}
-                    </button>
+                    </a>
                   ))}
                   <a
-                    href="#diff"
+                    href="#faq"
                     className="text-[var(--color-ink-2)] transition-colors duration-75 [transition-timing-function:steps(1)] hover:text-[var(--color-accent)]"
                   >
-                    <span className="text-[var(--color-muted)]">5 </span>diff
+                    <span className="text-[var(--color-muted)]">? </span>faq
                   </a>
                 </nav>
               </div>
@@ -255,11 +342,10 @@ export default function App() {
                       transition={{ duration: 0.35, delay: 0.08, ease: 'easeOut' }}
                       className="mt-6 max-w-lg text-sm text-[var(--color-ink-2)] sm:text-[15px]"
                     >
-                      One client-side workbench converts MCP configs, models OpenRouter cache spend,
-                      and fixes strict schemas. No server, no account.
+                      Six browser-native utilities convert MCP configs, compress JSON to TOON, repair
+                      truncated LLM output, simulate OpenRouter cache spend, and lint strict schemas.
                     </motion.p>
 
-                    {/* Live Auto-Typing Command Well */}
                     <motion.div
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -321,7 +407,7 @@ export default function App() {
                     >
                       <button
                         type="button"
-                        onClick={scrollToWorkbench}
+                        onClick={() => workbenchRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                         className="t-btn-primary px-5 py-2.5 text-xs"
                       >
                         open workbench
@@ -409,7 +495,7 @@ export default function App() {
                 <div className="grid grid-cols-2 divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] sm:grid-cols-4 sm:divide-x sm:divide-y-0">
                   <div className="p-6">
                     <div className="t-figure text-3xl text-[var(--color-accent)] sm:text-4xl">
-                      <GlyphScrambleText text="4" />
+                      <GlyphScrambleText text="6" />
                     </div>
                     <div className="mt-2 text-xs text-[var(--color-muted)]"># local utilities</div>
                   </div>
@@ -435,7 +521,7 @@ export default function App() {
               </div>
             </section>
 
-            {/* Section 4: Animated Interactive Workbench */}
+            {/* Section 4: Animated 6-Tool Interactive Workbench */}
             <section id="workbench" ref={workbenchRef} className="border-b border-[var(--color-rule)] py-16">
               <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
@@ -444,22 +530,25 @@ export default function App() {
                     <p className="mt-2 text-xs text-[var(--color-ink-2)]">{currentTool.tagline}</p>
                   </div>
                   <span className="text-xs text-[var(--color-muted)]">
-                    keys 1–4 switch tools · ⌘K palette
+                    keys 1–6 switch tools · ⌘K palette
                   </span>
                 </div>
 
                 <nav
                   aria-label="Workbench tools"
-                  className="grid grid-cols-2 divide-x divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] lg:grid-cols-4 lg:divide-y-0"
+                  className="grid grid-cols-2 divide-x divide-y divide-[var(--color-rule)] border border-[var(--color-rule)] bg-[var(--color-paper-2)] md:grid-cols-3 lg:grid-cols-6 lg:divide-y-0"
                 >
                   {TOOLS.map((tool) => {
                     const isSelected = tool.id === active
                     return (
-                      <button
+                      <a
                         key={tool.id}
-                        type="button"
-                        onClick={() => setActive(tool.id)}
-                        className={`relative flex items-center justify-between px-4 py-3 text-left text-xs transition-colors duration-75 [transition-timing-function:steps(1)] ${
+                        href={tool.path}
+                        onClick={(e) => {
+                          e.preventDefault()
+                          navigateTool(tool.id, false)
+                        }}
+                        className={`relative flex items-center justify-between px-3.5 py-3 text-left text-xs transition-colors duration-75 [transition-timing-function:steps(1)] ${
                           isSelected
                             ? 'bg-[var(--color-accent-wash)] text-[var(--color-ink)]'
                             : 'text-[var(--color-muted)] hover:bg-[var(--color-paper-3)] hover:text-[var(--color-ink-2)]'
@@ -476,7 +565,7 @@ export default function App() {
                             className="absolute inset-x-0 bottom-0 h-0.5 bg-[var(--color-accent)]"
                           />
                         )}
-                      </button>
+                      </a>
                     )
                   })}
                 </nav>
@@ -494,6 +583,8 @@ export default function App() {
                       {active === 'cost' && <CostSimulator preset={costPreset} />}
                       {active === 'schema' && <SchemaFixer preset={schemaPreset} />}
                       {active === 'prompt' && <PromptProfiler preset={promptPreset} />}
+                      {active === 'toon' && <ToonConverter preset={toonPreset} />}
+                      {active === 'repair' && <JsonRepairStudio preset={repairPreset} />}
                     </motion.div>
                   </AnimatePresence>
                 </div>
@@ -502,13 +593,68 @@ export default function App() {
 
             {/* Section 5: Animated Man-Page Playbook Reference */}
             <PresetCarousel onSelectPreset={handleSelectPreset} />
+
+            {/* Section 6: Global SEO Tool Reference & FAQ */}
+            <section id="faq" aria-label="Technical FAQ and tool index" className="border-b border-[var(--color-rule)] py-16">
+              <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+                  <h2 className="text-2xl sm:text-3xl">Documentation &amp; FAQ.</h2>
+                  <p className="max-w-md text-xs text-[var(--color-ink-2)]">
+                    Direct permalink paths for every utility and common integration questions.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                  <div className="divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)] lg:col-span-7">
+                    {activeSeo.faqs.map((item, idx) => (
+                      <div key={idx} className="py-4">
+                        <h3 className="text-sm text-[var(--color-ink)]">
+                          <span className="mr-2 text-[var(--color-accent)]">?</span>
+                          {item.q}
+                        </h3>
+                        <p className="mt-2 pl-5 text-xs leading-relaxed text-[var(--color-ink-2)]">
+                          {item.a}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="t-well lg:col-span-5">
+                    <div className="border-b border-[var(--color-rule-2)] px-4 py-2.5 text-xs text-[var(--color-muted)]">
+                      # canonical tool permalinks
+                    </div>
+                    <div className="divide-y divide-[var(--color-rule)] text-xs">
+                      {ROUTE_META.filter((r) => r.path !== '/').map((r) => (
+                        <a
+                          key={r.path}
+                          href={r.path}
+                          onClick={(e) => {
+                            e.preventDefault()
+                            navigateTool(r.tool, true)
+                          }}
+                          className={`flex items-center justify-between px-4 py-3 transition-colors duration-75 [transition-timing-function:steps(1)] hover:bg-[var(--color-accent-wash)] ${
+                            active === r.tool ? 'bg-[var(--color-accent-wash)] text-[var(--color-ink)]' : 'text-[var(--color-ink-2)]'
+                          }`}
+                        >
+                          <span className="text-[var(--color-accent)]">{r.path}</span>
+                          <span className="text-[11px] text-[var(--color-muted)]">
+                            {TOOLS.find((t) => t.id === r.tool)?.name}
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
           </main>
 
           <footer className="py-8">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[var(--color-muted)] sm:px-6">
               <span>devpose / MIT licence / 100% browser RAM</span>
               <div className="flex flex-wrap items-center gap-5">
-                <span>shortcuts: 1–4, ⌘K</span>
+                <a href="/sitemap.xml" className="t-link">sitemap</a>
+                <a href="/llms.txt" className="t-link">llms.txt</a>
                 <a
                   href={GITHUB_URL}
                   target="_blank"
@@ -524,7 +670,7 @@ export default function App() {
           <CommandMenu
             open={cmdOpen}
             onOpenChange={setCmdOpen}
-            onSelectTool={handleSelectTool}
+            onSelectTool={(t) => navigateTool(t, true)}
             onSelectPreset={handleSelectPreset}
           />
           <Toaster

@@ -4,20 +4,53 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080F0A" />
-    <title>devpose — Client-Side AI &amp; Agent Developer Shell</title>
+    <title>DevPose — Free Client-Side AI &amp; Agent Developer Workbench</title>
     <meta
       name="description"
-      content="Open-source, 100% client-side AI & coding-agent workbench: MCP config studio, OpenRouter cache cost simulator, strict tool schema fixer, and SKILL.md profiler."
+      content="Open-source, 100% browser-side utilities for AI engineers: MCP config converter, OpenRouter prompt-cache cost calculator, OpenAI strict schema fixer, SKILL.md profiler, TOON converter, and LLM JSON repair."
     />
+    <meta
+      name="keywords"
+      content="AI developer tools, MCP config converter, OpenRouter cost calculator, OpenAI strict schema fixer, JSON to TOON converter, fix broken LLM JSON, SKILL.md token counter"
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://devpose.net" />
+    <link rel="alternate" hreflang="en" href="https://devpose.net" />
+    <link rel="alternate" hreflang="x-default" href="https://devpose.net" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DevPose" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="DevPose — Free Client-Side AI &amp; Agent Developer Workbench" />
+    <meta
+      property="og:description"
+      content="Convert MCP configs, compress JSON to TOON, repair broken LLM JSON, simulate OpenRouter cache costs &amp; fix strict tool schemas — 100% in browser memory."
+    />
+    <meta property="og:url" content="https://devpose.net" />
+    <meta property="og:image" content="https://devpose.net/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="DevPose — Client-Side AI &amp; Agent Developer Shell" />
+    <meta
+      name="twitter:description"
+      content="6 local browser utilities for AI engineers: MCP studio, OpenRouter cost sim, strict schema fixer, SKILL.md linter, TOON converter &amp; JSON repair."
+    />
+    <meta name="twitter:image" content="https://devpose.net/og-card.png" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,400..700&display=swap"
       rel="stylesheet"
     />
+    <!--DEVPOSE_JSON_LD-->
   </head>
   <body class="min-h-screen antialiased">
-    <div id="root"></div>
+    <div id="root"><!--DEVPOSE_SSR_FALLBACK--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
+import type { ToolId } from '../lib/routes'
 
-export type SculptureMode = 'mcp' | 'cost' | 'schema' | 'prompt'
+export type SculptureMode = ToolId
 
-const SHAPES: SculptureMode[] = ['mcp', 'cost', 'schema', 'prompt']
+const SHAPES: SculptureMode[] = ['mcp', 'cost', 'schema', 'prompt', 'toon', 'repair']
 
 const SHAPE_LABELS: Record<SculptureMode, string> = {
   mcp: 'trefoil-knot',
   cost: 'gyro-rings',
   schema: 'torus-matrix',
   prompt: 'double-helix',
+  toon: 'icosa-orbit',
+  repair: 'braided-ring',
 }
 
 const CORPUS =
@@ -275,12 +278,12 @@ export function GlyphArtCanvas({ mode = 'mcp' }: GlyphArtCanvasProps) {
         // Dual Orthogonal Gyroscope Torus Rings
         sampleTorus(0.92, 0.21, false, cosY, sinY, cosX, sinX, scale)
         sampleTorus(0.68, 0.17, true, cosY * 0.9, sinY * 1.1, cosX + 0.3, sinX, scale)
-      } else if (activeMode === 'schema') {
+      } else if (activeMode === 'schema' || activeMode === 'toon') {
         // Faceted Torus Matrix + Inner Orbital Ring
         sampleTorus(0.84, 0.31, false, cosY, sinY, cosX, sinX, scale)
         sampleTorus(0.36, 0.12, true, cosY, sinY, cosX, sinX, scale)
       } else {
-        // 3D Double Helix Ribbon + Rungs
+        // 3D Double Helix Ribbon + Rungs (prompt & repair)
         const steps = 120
         const vSteps = 14
         for (let i = 0; i < steps; i++) {

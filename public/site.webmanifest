@@ -1,0 +1,15 @@
+{
+  "name": "DevPose — Client-Side AI & Agent Developer Workbench",
+  "short_name": "DevPose",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080F0A",
+  "theme_color": "#080F0A",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
