@@ -56,17 +56,17 @@ export default function SchemaFixer({ preset }: SchemaFixerProps) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#0B0C10] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#141715] px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
           {TARGETS.map((t) => (
             <button
               key={t.id}
               type="button"
               onClick={() => setTarget(t.id)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 target === t.id
-                  ? 'bg-amber-500 font-bold text-zinc-950 shadow-[0_6px_16px_-4px_rgba(245,158,11,0.65)]'
-                  : 'border border-white/10 bg-[#12141B] text-zinc-300 hover:border-amber-500/40 hover:text-white'
+                  ? 'bg-[#80FCB0] text-[#0B0B0B]'
+                  : 'border border-white/10 bg-[#0B0B0B] text-[#A3ADA7] hover:border-white/25 hover:text-[#F2F4F3]'
               }`}
             >
               {t.label}
@@ -75,10 +75,10 @@ export default function SchemaFixer({ preset }: SchemaFixerProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#12141B] px-3 py-1.5 text-xs text-zinc-200">
-            <Wrench className="h-3.5 w-3.5 text-amber-400" />
+          <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-[#0B0B0B] px-3 py-1.5 text-xs text-[#F2F4F3]">
+            <Wrench className="h-3.5 w-3.5 text-[#80FCB0]" />
             <label htmlFor="autofix-schema-switch" className="cursor-pointer select-none">
-              Auto-Fix Rejections
+              Auto-fix rejections
             </label>
             <InfoTooltip
               label="About provider schema rules"
@@ -89,7 +89,7 @@ export default function SchemaFixer({ preset }: SchemaFixerProps) {
               checked={autoFix}
               onCheckedChange={setAutoFix}
               ariaLabel="Toggle automatic provider schema fixes"
-              accent="amber"
+              accent="mint"
             />
           </div>
 
@@ -101,9 +101,9 @@ export default function SchemaFixer({ preset }: SchemaFixerProps) {
               )
               toast.info('Loaded TypeScript interface sample')
             }}
-            className="rounded-lg border border-white/10 bg-[#12141B] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-sky-400/40 hover:text-sky-300"
+            className="rounded-lg border border-white/10 bg-[#0B0B0B] px-3 py-1.5 text-xs font-medium text-[#A3ADA7] transition-colors hover:border-[#7CE4FF]/50 hover:text-[#7CE4FF]"
           >
-            Try TS Interface
+            Try TS interface
           </button>
           <button
             type="button"
@@ -111,7 +111,7 @@ export default function SchemaFixer({ preset }: SchemaFixerProps) {
               setRawInput(SAMPLE_SCHEMA_INPUT)
               toast.info('Reset to default JSON Schema')
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#12141B] px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-amber-500/40 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#0B0B0B] px-3 py-1.5 text-xs font-medium text-[#A3ADA7] transition-colors hover:border-white/25 hover:text-[#F2F4F3]"
           >
             <RotateCcw className="h-3 w-3" />
             Reset JSON
@@ -120,56 +120,56 @@ export default function SchemaFixer({ preset }: SchemaFixerProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="flex flex-col rounded-xl border border-white/[0.08] bg-[#08090D]">
-          <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-2.5">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-              Input (JSON Schema / Sample JSON / TypeScript Interface)
+        <div className="flex flex-col rounded-xl border border-white/[0.08] bg-[#0B0B0B]">
+          <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-2.5">
+            <span className="text-xs font-medium text-[#A3ADA7]">
+              Input (JSON Schema, sample JSON, or TypeScript interface)
             </span>
-            <span className="font-mono text-[11px] text-zinc-500">{inputLines} lines</span>
+            <span className="font-mono text-[11px] text-[#7D8680]">{inputLines} lines</span>
           </div>
           <textarea
             aria-label="Tool schema input"
             value={rawInput}
             onChange={(e) => setRawInput(e.target.value)}
             spellCheck={false}
-            className="min-h-[360px] w-full flex-1 resize-none bg-transparent p-4 font-mono text-xs leading-relaxed text-zinc-200 focus:outline-none"
+            className="min-h-[360px] w-full flex-1 resize-none bg-transparent p-4 font-mono text-xs leading-relaxed text-[#F2F4F3] focus:outline-none"
           />
           {result.error && (
-            <div className="border-t border-rose-500/35 bg-rose-500/10 px-4 py-2 font-mono text-xs text-rose-300">
+            <div className="border-t border-[#FF7A7A]/35 bg-[#FF7A7A]/10 px-4 py-2 font-mono text-xs text-[#FF7A7A]">
               {result.error}
             </div>
           )}
         </div>
 
-        <div className="flex flex-col rounded-xl border border-white/[0.08] bg-[#08090D]">
-          <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-2.5">
+        <div className="flex flex-col rounded-xl border border-white/[0.08] bg-[#0B0B0B]">
+          <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-2.5">
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                {TARGETS.find((t) => t.id === target)?.label} Output
+              <span className="text-xs font-medium text-[#A3ADA7]">
+                {TARGETS.find((t) => t.id === target)?.label} output
               </span>
-              <span className="font-mono text-[10px] text-zinc-500">{outputLines}L</span>
+              <span className="font-mono text-[10px] text-[#7D8680]">{outputLines}L</span>
             </div>
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#12141B] px-2.5 py-1 text-xs font-medium text-zinc-200 transition hover:border-amber-500/40 hover:text-amber-300"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#141715] px-2.5 py-1 text-xs font-medium text-[#F2F4F3] transition-colors hover:border-[#80FCB0]/50 hover:text-[#80FCB0]"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-[#80FCB0]" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? 'Copied' : 'Copy JSON'}
             </button>
           </div>
-          <pre className="min-h-[360px] flex-1 overflow-auto p-4 font-mono text-xs leading-relaxed text-sky-300/90">
+          <pre className="min-h-[360px] flex-1 overflow-auto p-4 font-mono text-xs leading-relaxed text-[#7CE4FF]">
             {formattedOutput}
           </pre>
         </div>
       </div>
 
-      <div className="rounded-xl border border-white/[0.08] bg-[#0B0C10] p-4">
-        <h3 className="mb-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-zinc-400">
-          Compatibility Audit ({result.issues.length} rule{result.issues.length === 1 ? '' : 's'} triggered)
+      <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-4">
+        <h3 className="mb-2.5 text-xs font-semibold text-[#F2F4F3]">
+          Compatibility audit ({result.issues.length} rule{result.issues.length === 1 ? '' : 's'} triggered)
         </h3>
         {result.issues.length === 0 ? (
-          <div className="flex items-center gap-2 text-xs text-emerald-400">
+          <div className="flex items-center gap-2 text-xs text-[#80FCB0]">
             <CheckCircle2 className="h-4 w-4" />
             Schema passes all provider checks for {TARGETS.find((t) => t.id === target)?.label}.
           </div>
@@ -178,14 +178,14 @@ export default function SchemaFixer({ preset }: SchemaFixerProps) {
             {result.issues.map((issue, idx) => (
               <div
                 key={`${issue.path}-${idx}`}
-                className="flex items-start gap-2.5 rounded-lg border border-amber-500/25 bg-amber-500/[0.05] px-3 py-2 text-xs"
+                className="flex items-start gap-2.5 rounded-lg border border-[#FFB020]/30 bg-[#FFB020]/[0.06] px-3 py-2 text-xs"
               >
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB020]" />
                 <div>
-                  <span className="font-mono font-semibold text-amber-300">{issue.path}</span>
-                  <span className="text-zinc-300"> — {issue.message}</span>
+                  <span className="font-mono font-semibold text-[#FFB020]">{issue.path}</span>
+                  <span className="text-[#F2F4F3]"> — {issue.message}</span>
                   {autoFix && (
-                    <span className="ml-2 rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                    <span className="ml-2 rounded bg-[#80FCB0]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#80FCB0]">
                       AUTO-FIXED
                     </span>
                   )}

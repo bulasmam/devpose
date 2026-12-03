@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import useEmblaCarousel from 'embla-carousel-react'
-import { ArrowUpRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { WORKFLOW_PRESETS, WorkflowPreset } from '../lib/presets'
 
 interface PresetCarouselProps {
@@ -8,10 +8,10 @@ interface PresetCarouselProps {
 }
 
 const ACCENT_STYLES: Record<WorkflowPreset['accent'], string> = {
-  amber: 'border-amber-500/35 bg-amber-500/10 text-amber-300',
-  emerald: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300',
-  sky: 'border-sky-500/35 bg-sky-500/10 text-sky-300',
-  rose: 'border-rose-500/35 bg-rose-500/10 text-rose-300',
+  amber: 'border-[#FFB020]/30 bg-[#FFB020]/10 text-[#FFB020]',
+  emerald: 'border-[#80FCB0]/35 bg-[#80FCB0]/10 text-[#80FCB0]',
+  sky: 'border-[#7CE4FF]/30 bg-[#7CE4FF]/10 text-[#7CE4FF]',
+  rose: 'border-[#FF7A7A]/35 bg-[#FF7A7A]/10 text-[#FF7A7A]',
 }
 
 export function PresetCarousel({ onSelectPreset }: PresetCarouselProps) {
@@ -46,15 +46,14 @@ export function PresetCarousel({ onSelectPreset }: PresetCarouselProps) {
 
   return (
     <section id="playbooks" aria-label="Quick-start playbooks" className="mt-10">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-400">
-            <Sparkles className="h-3.5 w-3.5" />
-            Ready-to-Run Presets
-          </div>
-          <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
-            Quick-Start Playbooks
+          <h2 className="font-display text-xl font-semibold tracking-tight text-[#F2F4F3]">
+            Quick-start playbooks
           </h2>
+          <p className="mt-0.5 text-sm text-[#A3ADA7]">
+            Pre-loaded scenarios you can run and edit immediately.
+          </p>
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -68,8 +67,8 @@ export function PresetCarousel({ onSelectPreset }: PresetCarouselProps) {
                   tabIndex={-1}
                   className={`h-1.5 rounded-full transition-all ${
                     idx === selectedSnap
-                      ? 'w-5 bg-amber-400'
-                      : 'w-1.5 bg-zinc-700 hover:bg-zinc-500'
+                      ? 'w-5 bg-[#80FCB0]'
+                      : 'w-1.5 bg-[#2A302C] hover:bg-[#5E6862]'
                   }`}
                 />
               ))}
@@ -80,7 +79,7 @@ export function PresetCarousel({ onSelectPreset }: PresetCarouselProps) {
             onClick={() => emblaApi?.scrollPrev()}
             disabled={!canPrev}
             aria-label="Previous playbooks"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#0B0C10] text-zinc-300 transition hover:border-amber-500/50 hover:text-amber-300 disabled:cursor-not-allowed disabled:opacity-35"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#111412] text-[#A3ADA7] transition-colors hover:border-[#80FCB0]/50 hover:text-[#80FCB0] disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -89,7 +88,7 @@ export function PresetCarousel({ onSelectPreset }: PresetCarouselProps) {
             onClick={() => emblaApi?.scrollNext()}
             disabled={!canNext}
             aria-label="Next playbooks"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#0B0C10] text-zinc-300 transition hover:border-amber-500/50 hover:text-amber-300 disabled:cursor-not-allowed disabled:opacity-35"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#111412] text-[#A3ADA7] transition-colors hover:border-[#80FCB0]/50 hover:text-[#80FCB0] disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -106,26 +105,21 @@ export function PresetCarousel({ onSelectPreset }: PresetCarouselProps) {
               <button
                 type="button"
                 onClick={() => onSelectPreset(preset)}
-                onMouseMove={(e) => {
-                  const rect = e.currentTarget.getBoundingClientRect()
-                  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`)
-                  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`)
-                }}
-                className="dp-bento-card group flex h-full w-full flex-col justify-between rounded-2xl p-4 text-left"
+                className="group flex h-full w-full flex-col justify-between rounded-xl border border-white/[0.09] bg-[#111412] p-4 text-left transition-colors hover:border-[#80FCB0]/45 hover:bg-[#151916]"
               >
-                <div className="relative z-10">
+                <div>
                   <div className="mb-2.5 flex items-center justify-between gap-2">
                     <span
-                      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${ACCENT_STYLES[preset.accent]}`}
+                      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[11px] font-medium ${ACCENT_STYLES[preset.accent]}`}
                     >
                       {preset.badge}
                     </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-amber-400" />
+                    <ArrowUpRight className="h-4 w-4 text-[#7D8680] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#80FCB0]" />
                   </div>
-                  <div className="font-display text-sm font-bold tracking-tight text-white">
+                  <div className="font-display text-sm font-semibold text-[#F2F4F3]">
                     {preset.title}
                   </div>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#A3ADA7]">
                     {preset.description}
                   </p>
                 </div>

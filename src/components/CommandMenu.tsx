@@ -49,34 +49,34 @@ export function CommandMenu({
       role="dialog"
       aria-modal="true"
       aria-label="DevPose Command Palette"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-[14vh] backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/75 px-4 pt-[14vh] backdrop-blur-sm"
       onClick={() => onOpenChange(false)}
     >
       <div
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/15 bg-[#0C0D12] shadow-2xl shadow-black/80"
+        className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/12 bg-[#111412] shadow-2xl shadow-black/80"
         onClick={(e) => e.stopPropagation()}
       >
         <Command label="DevPose Command Menu" className="flex flex-col">
           <div className="flex items-center gap-2.5 border-b border-white/[0.08] px-4 py-3.5">
-            <Search className="h-4 w-4 shrink-0 text-amber-400" />
+            <Search className="h-4 w-4 shrink-0 text-[#80FCB0]" />
             <Command.Input
               autoFocus
               placeholder="Jump to tool, load playbook, or search actions..."
-              className="w-full bg-transparent text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
+              className="w-full bg-transparent text-sm text-[#F2F4F3] placeholder:text-[#7D8680] focus:outline-none"
             />
-            <kbd className="rounded border border-white/10 bg-[#14161E] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+            <kbd className="rounded border border-white/10 bg-[#181C19] px-1.5 py-0.5 font-mono text-[10px] text-[#A3ADA7]">
               ESC
             </kbd>
           </div>
 
           <Command.List className="max-h-[360px] overflow-y-auto p-2">
-            <Command.Empty className="py-8 text-center text-xs text-zinc-500">
+            <Command.Empty className="py-8 text-center text-xs text-[#7D8680]">
               No matching tools or playbooks found.
             </Command.Empty>
 
             <Command.Group
-              heading="Workbench Tools"
-              className="px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500"
+              heading="Workbench tools"
+              className="px-2 py-1.5 text-xs font-medium text-[#7D8680]"
             >
               {TOOL_COMMANDS.map((tool) => {
                 const Icon = tool.icon
@@ -88,14 +88,14 @@ export function CommandMenu({
                       onSelectTool(tool.id)
                       onOpenChange(false)
                     }}
-                    className="mt-1 flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs text-zinc-200 outline-none data-[selected=true]:bg-amber-500/15 data-[selected=true]:text-amber-200"
+                    className="mt-1 flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs text-[#F2F4F3] outline-none data-[selected=true]:bg-[#80FCB0]/12 data-[selected=true]:text-[#80FCB0]"
                   >
                     <div className="flex items-center gap-2.5">
-                      <Icon className="h-4 w-4 text-amber-400" />
+                      <Icon className="h-4 w-4 text-[#80FCB0]" />
                       <span className="font-medium">{tool.name}</span>
-                      <span className="text-[11px] text-zinc-500">{tool.hint}</span>
+                      <span className="text-[11px] text-[#7D8680]">{tool.hint}</span>
                     </div>
-                    <kbd className="rounded border border-white/10 bg-[#08090D] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+                    <kbd className="rounded border border-white/10 bg-[#0B0B0B] px-1.5 py-0.5 font-mono text-[10px] text-[#A3ADA7]">
                       {tool.shortcut}
                     </kbd>
                   </Command.Item>
@@ -103,11 +103,11 @@ export function CommandMenu({
               })}
             </Command.Group>
 
-            <Command.Separator className="my-1.5 h-px bg-white/[0.06]" />
+            <Command.Separator className="my-1.5 h-px bg-white/[0.08]" />
 
             <Command.Group
-              heading="Quick-Start Playbooks"
-              className="px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500"
+              heading="Playbooks"
+              className="px-2 py-1.5 text-xs font-medium text-[#7D8680]"
             >
               {WORKFLOW_PRESETS.map((preset) => (
                 <Command.Item
@@ -117,24 +117,24 @@ export function CommandMenu({
                     onSelectPreset(preset)
                     onOpenChange(false)
                   }}
-                  className="mt-1 flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs text-zinc-200 outline-none data-[selected=true]:bg-amber-500/15 data-[selected=true]:text-amber-200"
+                  className="mt-1 flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs text-[#F2F4F3] outline-none data-[selected=true]:bg-[#80FCB0]/12 data-[selected=true]:text-[#80FCB0]"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#80FCB0]" />
                     <span className="truncate font-medium">{preset.title}</span>
                   </div>
-                  <span className="ml-2 shrink-0 rounded border border-white/10 bg-[#14161E] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
+                  <span className="ml-2 shrink-0 rounded border border-white/10 bg-[#181C19] px-1.5 py-0.5 font-mono text-[10px] text-[#A3ADA7]">
                     {preset.badge}
                   </span>
                 </Command.Item>
               ))}
             </Command.Group>
 
-            <Command.Separator className="my-1.5 h-px bg-white/[0.06]" />
+            <Command.Separator className="my-1.5 h-px bg-white/[0.08]" />
 
             <Command.Group
               heading="Repository"
-              className="px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500"
+              className="px-2 py-1.5 text-xs font-medium text-[#7D8680]"
             >
               <Command.Item
                 value="GitHub open source repository MIT bulasmam devpose"
@@ -142,13 +142,13 @@ export function CommandMenu({
                   window.open('https://github.com/bulasmam/devpose', '_blank', 'noopener,noreferrer')
                   onOpenChange(false)
                 }}
-                className="mt-1 flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs text-zinc-200 outline-none data-[selected=true]:bg-amber-500/15 data-[selected=true]:text-amber-200"
+                className="mt-1 flex cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-xs text-[#F2F4F3] outline-none data-[selected=true]:bg-[#80FCB0]/12 data-[selected=true]:text-[#80FCB0]"
               >
                 <div className="flex items-center gap-2.5">
-                  <ExternalLink className="h-3.5 w-3.5 text-zinc-400" />
+                  <ExternalLink className="h-3.5 w-3.5 text-[#A3ADA7]" />
                   <span>Open github.com/bulasmam/devpose</span>
                 </div>
-                <span className="font-mono text-[10px] text-zinc-500">MIT</span>
+                <span className="font-mono text-[10px] text-[#7D8680]">MIT</span>
               </Command.Item>
             </Command.Group>
           </Command.List>

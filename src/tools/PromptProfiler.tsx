@@ -87,28 +87,28 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-      <div className="flex flex-col rounded-xl border border-white/[0.08] bg-[#08090D] lg:col-span-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-2.5">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            System Prompt / AGENTS.md / SKILL.md
+      <div className="flex flex-col rounded-xl border border-white/[0.08] bg-[#0B0B0B] lg:col-span-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-2.5">
+          <span className="text-xs font-medium text-[#A3ADA7]">
+            System prompt / AGENTS.md / SKILL.md
           </span>
           <div className="flex items-center gap-1.5">
             {hasPrefixCacheBuster && (
               <button
                 type="button"
                 onClick={handleStripDynamicLines}
-                className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/45 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/25"
+                className="inline-flex items-center gap-1 rounded-lg bg-[#80FCB0] px-2.5 py-1 text-xs font-semibold text-[#0B0B0B] transition-opacity hover:opacity-90"
               >
                 <Sparkles className="h-3 w-3" />
-                Strip Dynamic Lines
+                Strip dynamic lines
               </button>
             )}
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#12141B] px-2.5 py-1 text-xs font-medium text-zinc-200 transition hover:border-amber-500/40 hover:text-amber-300"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#141715] px-2.5 py-1 text-xs font-medium text-[#F2F4F3] transition-colors hover:border-[#80FCB0]/50 hover:text-[#80FCB0]"
             >
-              {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+              {copied ? <Check className="h-3 w-3 text-[#80FCB0]" /> : <Copy className="h-3 w-3" />}
               {copied ? 'Copied' : 'Copy'}
             </button>
             <button
@@ -117,7 +117,7 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
                 setText(SAMPLE_SKILL_MD)
                 toast.info('Reset prompt to default SKILL.md sample')
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#12141B] px-2.5 py-1 text-xs font-medium text-zinc-300 transition hover:border-amber-500/40 hover:text-white"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#141715] px-2.5 py-1 text-xs font-medium text-[#A3ADA7] transition-colors hover:border-white/25 hover:text-[#F2F4F3]"
             >
               <RotateCcw className="h-3 w-3" />
               Reset
@@ -129,54 +129,48 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           spellCheck={false}
-          className="min-h-[480px] w-full flex-1 resize-none bg-transparent p-4 font-mono text-xs leading-relaxed text-zinc-200 focus:outline-none"
+          className="min-h-[480px] w-full flex-1 resize-none bg-transparent p-4 font-mono text-xs leading-relaxed text-[#F2F4F3] focus:outline-none"
         />
       </div>
 
       <div className="space-y-4 lg:col-span-6">
         <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-xl border border-white/[0.08] bg-[#0B0C10] p-3.5">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-              Est. Tokens
-            </div>
-            <div className="mt-1 font-display text-xl font-bold tabular-nums text-amber-400">
+          <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-3.5">
+            <div className="text-xs text-[#A3ADA7]">Est. tokens</div>
+            <div className="mt-1 font-display text-xl font-bold tabular-nums text-[#80FCB0]">
               {profile.totalTokens.toLocaleString()}
             </div>
           </div>
-          <div className="rounded-xl border border-white/[0.08] bg-[#0B0C10] p-3.5">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-              Characters
-            </div>
-            <div className="mt-1 font-display text-xl font-bold tabular-nums text-white">
+          <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-3.5">
+            <div className="text-xs text-[#A3ADA7]">Characters</div>
+            <div className="mt-1 font-display text-xl font-bold tabular-nums text-[#F2F4F3]">
               {profile.totalChars.toLocaleString()}
             </div>
           </div>
-          <div className="rounded-xl border border-white/[0.08] bg-[#0B0C10] p-3.5">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-              Lines
-            </div>
-            <div className="mt-1 font-display text-xl font-bold tabular-nums text-sky-400">
+          <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-3.5">
+            <div className="text-xs text-[#A3ADA7]">Lines</div>
+            <div className="mt-1 font-display text-xl font-bold tabular-nums text-[#7CE4FF]">
               {profile.totalLines.toLocaleString()}
             </div>
           </div>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] bg-[#0B0C10] p-4">
-          <h3 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-zinc-400">
-            Context Window Footprint
+        <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-4">
+          <h3 className="mb-3 text-xs font-semibold text-[#F2F4F3]">
+            Context window footprint
           </h3>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {WINDOWS.map((w) => {
               const rawPct = (profile.totalTokens / w.size) * 100
               const pct = rawPct.toFixed(2)
               return (
-                <div key={w.label} className="rounded-lg border border-white/[0.06] bg-[#06070A] p-2.5">
-                  <div className="font-mono text-[11px] text-zinc-500">{w.label} window</div>
-                  <div className="font-mono text-sm font-semibold tabular-nums text-amber-400">{pct}%</div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-900">
+                <div key={w.label} className="rounded-lg border border-white/[0.07] bg-[#0B0B0B] p-2.5">
+                  <div className="font-mono text-[11px] text-[#7D8680]">{w.label} window</div>
+                  <div className="font-mono text-sm font-semibold tabular-nums text-[#80FCB0]">{pct}%</div>
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#1C211E]">
                     <div
                       style={{ width: `${Math.min(100, Math.max(4, rawPct * 8))}%` }}
-                      className="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-500"
+                      className="h-full rounded-full bg-[#80FCB0]"
                     />
                   </div>
                 </div>
@@ -185,10 +179,10 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] bg-[#0B0C10] p-4">
+        <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-4">
           <div className="mb-3 flex items-center gap-2">
-            <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Prompt Cache Stability Linter
+            <h3 className="text-xs font-semibold text-[#F2F4F3]">
+              Prompt cache stability linter
             </h3>
             <InfoTooltip
               label="Why prefix order matters for prompt caching"
@@ -201,31 +195,31 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
                 key={`${f.rule}-${idx}`}
                 className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 text-xs ${
                   f.severity === 'error'
-                    ? 'border-rose-500/35 bg-rose-500/10 text-rose-200'
+                    ? 'border-[#FF7A7A]/35 bg-[#FF7A7A]/10 text-[#FFD6D6]'
                     : f.severity === 'warn'
-                      ? 'border-amber-500/35 bg-amber-500/10 text-amber-200'
-                      : 'border-emerald-500/30 bg-emerald-500/[0.06] text-emerald-200'
+                      ? 'border-[#FFB020]/35 bg-[#FFB020]/10 text-[#FFE5AD]'
+                      : 'border-[#80FCB0]/30 bg-[#80FCB0]/[0.06] text-[#D6FCE3]'
                 }`}
               >
                 {f.severity === 'error' ? (
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF7A7A]" />
                 ) : f.severity === 'warn' ? (
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#FFB020]" />
                 ) : (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#80FCB0]" />
                 )}
                 <div>
-                  <div className="font-semibold text-white">{f.rule}</div>
-                  <div className="mt-0.5 text-zinc-300">{f.message}</div>
+                  <div className="font-semibold text-[#F2F4F3]">{f.rule}</div>
+                  <div className="mt-0.5 text-[#A3ADA7]">{f.message}</div>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="rounded-xl border border-white/[0.08] bg-[#0B0C10] p-4">
-          <h3 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-zinc-400">
-            Section Token Breakdown
+        <div className="rounded-xl border border-white/[0.08] bg-[#141715] p-4">
+          <h3 className="mb-3 text-xs font-semibold text-[#F2F4F3]">
+            Section token breakdown
           </h3>
           {chartData.length > 0 ? (
             <div
@@ -241,15 +235,15 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" horizontal={false} />
                   <XAxis
                     type="number"
-                    stroke="#71717a"
-                    tick={{ fontSize: 10, fill: '#9ca3af' }}
+                    stroke="#7D8680"
+                    tick={{ fontSize: 10, fill: '#A3ADA7' }}
                   />
                   <YAxis
                     type="category"
                     dataKey="name"
                     width={130}
-                    stroke="#71717a"
-                    tick={{ fontSize: 11, fill: '#d4d4d8' }}
+                    stroke="#7D8680"
+                    tick={{ fontSize: 11, fill: '#F2F4F3' }}
                   />
                   <RechartsTooltip
                     cursor={{ fill: 'rgba(255,255,255,0.03)' }}
@@ -261,9 +255,9 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
                         ratio: number
                       }
                       return (
-                        <div className="rounded-xl border border-white/15 bg-[#08090D]/95 px-3 py-2 font-mono text-[11px] shadow-xl">
-                          <div className="font-semibold text-white">{d.fullTitle}</div>
-                          <div className="mt-0.5 text-amber-400">
+                        <div className="rounded-xl border border-white/15 bg-[#0B0B0B] px-3 py-2 font-mono text-[11px] shadow-xl">
+                          <div className="font-semibold text-[#F2F4F3]">{d.fullTitle}</div>
+                          <div className="mt-0.5 text-[#80FCB0]">
                             {d.tokens} tokens ({d.ratio}%)
                           </div>
                         </div>
@@ -272,14 +266,14 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
                   />
                   <Bar dataKey="tokens" radius={[0, 6, 6, 0]}>
                     {chartData.map((_, idx) => (
-                      <Cell key={idx} fill={idx === 0 ? '#38bdf8' : '#f59e0b'} fillOpacity={0.92} />
+                      <Cell key={idx} fill={idx === 0 ? '#7CE4FF' : '#80FCB0'} fillOpacity={0.92} />
                     ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <p className="text-xs text-zinc-500">Paste prompt text to inspect token sections.</p>
+            <p className="text-xs text-[#7D8680]">Paste prompt text to inspect token sections.</p>
           )}
         </div>
       </div>
