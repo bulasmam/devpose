@@ -1,3 +1,4 @@
+import { motion } from 'motion/react'
 import { WORKFLOW_PRESETS, WorkflowPreset } from '../lib/presets'
 
 interface PresetCarouselProps {
@@ -28,7 +29,7 @@ const SYNOPSIS_MAP: Record<string, { cmd: string; flags: string }> = {
 }
 
 /**
- * Man-page synopsis reference rows following the Hallmark Terminal spec.
+ * Man-page synopsis reference rows with staggered scroll entrance and phosphor hover prompt.
  */
 export function PresetCarousel({ onSelectPreset }: PresetCarouselProps) {
   return (
@@ -43,18 +44,25 @@ export function PresetCarousel({ onSelectPreset }: PresetCarouselProps) {
           </p>
         </div>
 
-        <div className="border-y border-[var(--color-rule)] divide-y divide-[var(--color-rule)]">
-          {WORKFLOW_PRESETS.map((preset) => {
+        <div className="divide-y divide-[var(--color-rule)] border-y border-[var(--color-rule)]">
+          {WORKFLOW_PRESETS.map((preset, idx) => {
             const syn = SYNOPSIS_MAP[preset.key] ?? { cmd: 'devpose run', flags: `--${preset.key}` }
             return (
-              <button
+              <motion.button
                 key={preset.key}
                 type="button"
                 onClick={() => onSelectPreset(preset)}
+                initial={{ opacity: 0, x: -12 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.22, delay: idx * 0.05, ease: 'easeOut' }}
                 className="group flex w-full flex-col justify-between gap-2 px-3 py-4 text-left transition-colors duration-75 [transition-timing-function:steps(1)] hover:bg-[var(--color-accent-wash)] lg:flex-row lg:items-center lg:gap-6"
               >
                 <div className="t-wide flex flex-wrap items-baseline gap-2.5 text-sm sm:text-base">
-                  <span className="text-[var(--color-muted)]">$</span>
+                  <span className="inline-block w-3 text-[var(--color-muted)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--color-accent)]">
+                    <span className="group-hover:hidden">$</span>
+                    <span className="hidden group-hover:inline">&gt;</span>
+                  </span>
                   <span className="text-[var(--color-ink)]">{syn.cmd}</span>
                   <span className="text-xs text-[var(--color-accent)] sm:text-sm">
                     {syn.flags}
@@ -65,11 +73,11 @@ export function PresetCarousel({ onSelectPreset }: PresetCarouselProps) {
                   <span className="text-[var(--color-muted)] group-hover:text-[var(--color-ink-2)]">
                     # {preset.description}
                   </span>
-                  <span className="shrink-0 border border-[var(--color-rule-2)] px-2 py-0.5 text-[11px] text-[var(--color-ink-2)] group-hover:border-[var(--color-accent)] group-hover:text-[var(--color-accent)]">
+                  <span className="shrink-0 border border-[var(--color-rule-2)] px-2 py-0.5 text-[11px] text-[var(--color-ink-2)] group-hover:border-[var(--color-accent)] group-hover:bg-[var(--color-accent)] group-hover:text-[var(--color-accent-ink)]">
                     run
                   </span>
                 </div>
-              </button>
+              </motion.button>
             )
           })}
         </div>

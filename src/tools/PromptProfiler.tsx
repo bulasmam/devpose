@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { motion } from 'motion/react'
 import {
   Bar,
   BarChart,
@@ -162,10 +163,13 @@ export default function PromptProfiler({ preset }: PromptProfilerProps) {
                 <div key={w.label} className="border border-[var(--color-rule)] bg-[var(--color-paper)] p-2.5">
                   <div className="text-[11px] text-[var(--color-muted)]">{w.label}</div>
                   <div className="text-sm tabular-nums text-[var(--color-accent)]">{pct}%</div>
-                  <div className="mt-1.5 h-1.5 w-full bg-[var(--color-rule)]">
-                    <div
-                      style={{ width: `${Math.min(100, Math.max(4, rawPct * 8))}%` }}
-                      className="h-full bg-[var(--color-accent)]"
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden bg-[var(--color-rule)]">
+                    <motion.div
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: Math.min(1, Math.max(0.04, (rawPct * 8) / 100)) }}
+                      transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+                      style={{ transformOrigin: 'left' }}
+                      className="h-full w-full bg-[var(--color-accent)]"
                     />
                   </div>
                 </div>
