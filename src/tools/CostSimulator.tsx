@@ -200,18 +200,18 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="space-y-4 rounded-xl border border-white/[0.08] bg-[#0E121B] p-4 lg:col-span-5">
+        <div className="space-y-4 rounded-2xl border border-white/[0.10] bg-[#070B16] p-4 lg:col-span-5">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            <h3 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-slate-300">
               Model &amp; Pricing Source
             </h3>
             <button
               type="button"
               onClick={() => void loadLiveCatalog(true)}
               disabled={loadingLive}
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#141926] px-2.5 py-1 text-[11px] text-zinc-300 transition hover:border-white/25 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-[#0D1426] px-2.5 py-1 text-[11px] font-semibold text-slate-200 transition hover:border-[#00E5A0] hover:text-[#00E5A0]"
             >
-              <RefreshCw className={`h-3 w-3 ${loadingLive ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3 w-3 ${loadingLive ? 'animate-spin text-[#00E5A0]' : ''}`} />
               {liveStatus === 'live'
                 ? `Live OpenRouter (${models.length})`
                 : liveStatus === 'error'
@@ -221,14 +221,14 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
           </div>
 
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-zinc-500" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-500" />
             <input
               type="text"
               aria-label="Search OpenRouter models"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search OpenRouter models (e.g. ling, deepseek, claude, gpt)..."
-              className="w-full rounded-lg border border-white/10 bg-[#080A0F] py-1.5 pl-8 pr-3 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-amber-500 focus:outline-none"
+              className="w-full rounded-xl border border-white/10 bg-[#04070F] py-2 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-600 focus:border-[#1D33F2] focus:outline-none"
             />
           </div>
 
@@ -236,7 +236,7 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
             aria-label="Select model"
             value={selectedModel.id}
             onChange={(e) => setSelectedId(e.target.value)}
-            className="w-full rounded-lg border border-white/10 bg-[#080A0F] px-3 py-2 font-mono text-xs text-zinc-100 focus:border-amber-500 focus:outline-none"
+            className="w-full rounded-xl border border-white/10 bg-[#04070F] px-3 py-2 font-mono text-xs text-slate-100 focus:border-[#1D33F2] focus:outline-none"
           >
             {filteredModels.map((m) => (
               <option key={m.id} value={m.id}>
@@ -245,18 +245,18 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
             ))}
           </select>
 
-          <div className="grid grid-cols-3 gap-2 rounded-lg border border-white/[0.06] bg-[#080A0F] p-3 font-mono text-xs tabular-nums">
+          <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/[0.08] bg-[#04070F] p-3 font-mono text-xs tabular-nums">
             <div>
-              <div className="text-[10px] uppercase text-zinc-500">Input / 1M</div>
-              <div className="text-white">${selectedModel.inputPerM}</div>
+              <div className="text-[10px] uppercase text-slate-500">Input / 1M</div>
+              <div className="font-semibold text-white">${selectedModel.inputPerM}</div>
             </div>
             <div>
-              <div className="text-[10px] uppercase text-zinc-500">Cached / 1M</div>
-              <div className="text-emerald-400">${selectedModel.cacheReadPerM}</div>
+              <div className="text-[10px] uppercase text-slate-500">Cached / 1M</div>
+              <div className="font-semibold text-[#00E5A0]">${selectedModel.cacheReadPerM}</div>
             </div>
             <div>
-              <div className="text-[10px] uppercase text-zinc-500">Output / 1M</div>
-              <div className="text-amber-400">${selectedModel.outputPerM}</div>
+              <div className="text-[10px] uppercase text-slate-500">Output / 1M</div>
+              <div className="font-semibold text-[#60A5FA]">${selectedModel.outputPerM}</div>
             </div>
           </div>
 
@@ -264,11 +264,11 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
             {sliderConfigs.map((s) => (
               <div key={s.key}>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-zinc-400">
+                  <span className="inline-flex items-center gap-1.5 text-slate-300">
                     {s.label}
                     {s.tooltip && <InfoTooltip content={s.tooltip} label={`About ${s.label}`} />}
                   </span>
-                  <span className="font-mono tabular-nums text-zinc-200">{s.display}</span>
+                  <span className="font-mono font-semibold tabular-nums text-white">{s.display}</span>
                 </div>
                 <RangeSlider
                   value={params[s.key]}
@@ -287,44 +287,48 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
 
         <div className="space-y-4 lg:col-span-7">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-white/[0.08] bg-[#0E121B] p-4">
-              <div className="text-xs text-zinc-400">Cost per Session</div>
-              <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-white">
+            <div className="rounded-2xl border border-white/[0.10] bg-[#070B16] p-4">
+              <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Cost per Session
+              </div>
+              <div className="mt-1 font-display text-2xl font-extrabold tabular-nums text-white">
                 {fmtUsd(sim.sessionCost)}
               </div>
-              <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-500">
+              <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-500">
                 Uncached: {fmtUsd(sim.noCacheSessionCost)}
               </div>
             </div>
-            <div className="rounded-xl border border-white/[0.08] bg-[#0E121B] p-4">
-              <div className="text-xs text-zinc-400">30-Day Monthly Cost</div>
-              <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-amber-400">
+            <div className="rounded-2xl border border-[#1D33F2]/40 bg-[#08112D]/70 p-4">
+              <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#93C5FD]">
+                30-Day Monthly Cost
+              </div>
+              <div className="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#60A5FA]">
                 {fmtUsd(sim.monthlyCost)}
               </div>
-              <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-500">
+              <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
                 {params.sessionsPerDay * 30} sessions / mo
               </div>
             </div>
-            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4">
-              <div className="flex items-center gap-1.5 text-xs text-emerald-300">
+            <div className="rounded-2xl border border-[#00E5A0]/35 bg-[#00E5A0]/[0.07] p-4">
+              <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#00E5A0]">
                 <TrendingDown className="h-3.5 w-3.5" />
                 Cache Savings
               </div>
-              <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-emerald-400">
+              <div className="mt-1 font-display text-2xl font-extrabold tabular-nums text-[#00E5A0]">
                 {sim.savingsPercent.toFixed(1)}%
               </div>
-              <div className="mt-1 font-mono text-[11px] tabular-nums text-emerald-300/75">
+              <div className="mt-1 font-mono text-[11px] tabular-nums text-[#00E5A0]/80">
                 {sim.cachedInputTokens.toLocaleString()} cached tok/run
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-[#0E121B] p-4">
+          <div className="rounded-2xl border border-white/[0.10] bg-[#070B16] p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-semibold uppercase tracking-wider text-zinc-400">
+              <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-slate-300">
                 Cumulative Session Cost Curve (Cached vs Uncached)
               </span>
-              <span className="font-mono text-[11px] text-zinc-500">
+              <span className="font-mono text-[11px] text-slate-400">
                 Turn 1 warms cache · Turns 2–{params.turns} hit {Math.round(params.cacheHitRate * 100)}%
               </span>
             </div>
@@ -333,8 +337,8 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
                 <AreaChart data={turnSeries} margin={{ top: 8, right: 10, left: -6, bottom: 0 }}>
                   <defs>
                     <linearGradient id="cachedGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.35} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#00E5A0" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#00E5A0" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="uncachedGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.18} />
@@ -344,13 +348,13 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
                   <XAxis
                     dataKey="turn"
-                    stroke="#71717a"
-                    tick={{ fontSize: 11, fill: '#9ca3af' }}
+                    stroke="#64748b"
+                    tick={{ fontSize: 11, fill: '#94a3b8' }}
                     tickFormatter={(v) => `T${v}`}
                   />
                   <YAxis
-                    stroke="#71717a"
-                    tick={{ fontSize: 11, fill: '#9ca3af' }}
+                    stroke="#64748b"
+                    tick={{ fontSize: 11, fill: '#94a3b8' }}
                     tickFormatter={(v: number) => (v < 0.01 ? `$${v.toFixed(3)}` : `$${v.toFixed(2)}`)}
                   />
                   <RechartsTooltip
@@ -362,17 +366,17 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
                         turnTokens: number
                       }
                       return (
-                        <div className="rounded-lg border border-white/15 bg-[#0B0E14]/95 px-3 py-2 font-mono text-[11px] shadow-xl">
-                          <div className="mb-1 font-semibold text-zinc-200">
+                        <div className="rounded-xl border border-white/15 bg-[#050914]/95 px-3 py-2 font-mono text-[11px] shadow-xl">
+                          <div className="mb-1 font-bold text-white">
                             Turn {label} ({pt.turnTokens.toLocaleString()} tok)
                           </div>
-                          <div className="text-emerald-400">
+                          <div className="text-[#00E5A0]">
                             With cache: {fmtUsd(pt.cachedCumulative)}
                           </div>
                           <div className="text-rose-400">
                             No cache: {fmtUsd(pt.uncachedCumulative)}
                           </div>
-                          <div className="mt-0.5 text-amber-300">
+                          <div className="mt-0.5 text-[#60A5FA]">
                             Saved: {fmtUsd(Math.max(0, pt.uncachedCumulative - pt.cachedCumulative))}
                           </div>
                         </div>
@@ -390,7 +394,7 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
                   <Area
                     type="monotone"
                     dataKey="cachedCumulative"
-                    stroke="#10b981"
+                    stroke="#00E5A0"
                     strokeWidth={2}
                     fill="url(#cachedGrad)"
                   />
@@ -399,20 +403,20 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/[0.08] bg-[#0E121B] p-4">
+          <div className="rounded-2xl border border-white/[0.10] bg-[#070B16] p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-                Frontier vs Flash Comparison (Click row to switch model)
+              <h3 className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-slate-300">
+                Frontier vs Flash Comparison (Click row to switch)
               </h3>
-              <div className="flex items-center gap-3 font-mono text-[10px] text-zinc-400">
+              <div className="flex items-center gap-3 font-mono text-[10px] text-slate-400">
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-sm bg-sky-400" /> Uncached
+                  <span className="h-2 w-2 rounded-sm bg-[#1D33F2]" /> Uncached
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-sm bg-emerald-500" /> Cached
+                  <span className="h-2 w-2 rounded-sm bg-[#00E5A0]" /> Cached
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-sm bg-amber-500" /> Output
+                  <span className="h-2 w-2 rounded-sm bg-[#60A5FA]" /> Output
                 </span>
               </div>
             </div>
@@ -427,30 +431,30 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" horizontal={false} />
                   <XAxis
                     type="number"
-                    stroke="#71717a"
-                    tick={{ fontSize: 10, fill: '#9ca3af' }}
+                    stroke="#64748b"
+                    tick={{ fontSize: 10, fill: '#94a3b8' }}
                     tickFormatter={(v: number) => (v < 0.01 ? `$${v.toFixed(3)}` : `$${v.toFixed(2)}`)}
                   />
                   <YAxis
                     type="category"
                     dataKey="name"
                     width={120}
-                    stroke="#71717a"
-                    tick={{ fontSize: 11, fill: '#d4d4d8' }}
+                    stroke="#64748b"
+                    tick={{ fontSize: 11, fill: '#e2e8f0' }}
                   />
                   <RechartsTooltip
                     cursor={{ fill: 'rgba(255,255,255,0.03)' }}
                     contentStyle={{
-                      backgroundColor: '#0B0E14',
+                      backgroundColor: '#050914',
                       border: '1px solid rgba(255,255,255,0.14)',
-                      borderRadius: '8px',
+                      borderRadius: '10px',
                       fontSize: '11px',
-                      fontFamily: 'JetBrains Mono, monospace',
+                      fontFamily: 'Geist Mono, monospace',
                     }}
                   />
-                  <Bar dataKey="Uncached" stackId="a" fill="#38bdf8" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="Cached" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="Output" stackId="a" fill="#f59e0b" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="Uncached" stackId="a" fill="#1D33F2" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="Cached" stackId="a" fill="#00E5A0" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="Output" stackId="a" fill="#60A5FA" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -458,7 +462,7 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
             <div className="overflow-x-auto">
               <table className="w-full text-left font-mono text-xs tabular-nums">
                 <thead>
-                  <tr className="border-b border-white/[0.08] text-zinc-500">
+                  <tr className="border-b border-white/[0.08] text-slate-400">
                     <th className="pb-2">Model</th>
                     <th className="pb-2 text-right">Session</th>
                     <th className="pb-2 text-right">Monthly</th>
@@ -470,14 +474,14 @@ export default function CostSimulator({ preset }: CostSimulatorProps) {
                     <tr
                       key={model.id}
                       onClick={() => setSelectedId(model.id)}
-                      className={`cursor-pointer transition hover:bg-white/[0.04] ${
-                        model.id === selectedModel.id ? 'bg-amber-500/[0.08]' : ''
+                      className={`cursor-pointer transition hover:bg-white/[0.05] ${
+                        model.id === selectedModel.id ? 'bg-[#1D33F2]/15' : ''
                       }`}
                     >
-                      <td className="py-2 pr-3 text-zinc-200">{model.name}</td>
+                      <td className="py-2 pr-3 text-slate-200">{model.name}</td>
                       <td className="py-2 text-right text-white">{fmtUsd(res.sessionCost)}</td>
-                      <td className="py-2 text-right text-amber-400">{fmtUsd(res.monthlyCost)}</td>
-                      <td className="py-2 text-right text-emerald-400">{res.savingsPercent.toFixed(0)}%</td>
+                      <td className="py-2 text-right text-[#60A5FA]">{fmtUsd(res.monthlyCost)}</td>
+                      <td className="py-2 text-right text-[#00E5A0]">{res.savingsPercent.toFixed(0)}%</td>
                     </tr>
                   ))}
                 </tbody>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import useEmblaCarousel from 'embla-carousel-react'
-import { ArrowUpRight, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { WORKFLOW_PRESETS, WorkflowPreset } from '../lib/presets'
 
 interface PresetCarouselProps {
@@ -8,10 +8,10 @@ interface PresetCarouselProps {
 }
 
 const ACCENT_STYLES: Record<WorkflowPreset['accent'], string> = {
-  amber: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
-  emerald: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
-  sky: 'border-sky-500/30 bg-sky-500/10 text-sky-300',
-  rose: 'border-rose-500/30 bg-rose-500/10 text-rose-300',
+  amber: 'border-[#1D33F2]/50 bg-[#1D33F2]/15 text-[#7EB6FF]',
+  emerald: 'border-[#00E5A0]/40 bg-[#00E5A0]/12 text-[#00E5A0]',
+  sky: 'border-[#3B82F6]/45 bg-[#3B82F6]/15 text-[#93C5FD]',
+  rose: 'border-rose-500/40 bg-rose-500/12 text-rose-300',
 }
 
 export function PresetCarousel({ onSelectPreset }: PresetCarouselProps) {
@@ -45,86 +45,100 @@ export function PresetCarousel({ onSelectPreset }: PresetCarouselProps) {
   }, [emblaApi, syncState])
 
   return (
-    <section aria-label="Quick-start playbooks" className="mb-6">
-      <div className="mb-2.5 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            Quick-Start Playbooks
-          </h2>
-          <span className="hidden text-xs text-zinc-600 sm:inline">
-            Click any card to pre-load real developer workflows
-          </span>
-        </div>
+    <section id="playbooks" aria-label="Quick-start playbooks" className="bg-black py-12">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#00E5A0]">
+              Audited Templates
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-extrabold uppercase tracking-[-0.02em] text-white sm:text-3xl">
+              Quick-Start Playbooks
+            </h2>
+          </div>
 
-        <div className="flex items-center gap-1.5">
-          {snapCount > 1 && (
-            <div className="mr-1 hidden items-center gap-1 sm:flex" aria-hidden="true">
-              {Array.from({ length: snapCount }).map((_, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => emblaApi?.scrollTo(idx)}
-                  tabIndex={-1}
-                  className={`h-1.5 rounded-full transition-all ${
-                    idx === selectedSnap ? 'w-4 bg-amber-400' : 'w-1.5 bg-zinc-700 hover:bg-zinc-500'
-                  }`}
-                />
-              ))}
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => emblaApi?.scrollPrev()}
-            disabled={!canPrev}
-            aria-label="Previous playbooks"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-[#0D1017] text-zinc-300 transition hover:border-white/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => emblaApi?.scrollNext()}
-            disabled={!canNext}
-            aria-label="Next playbooks"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-[#0D1017] text-zinc-300 transition hover:border-white/25 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
-
-      <div className="embla__viewport" ref={emblaRef}>
-        <div className="embla__container -ml-3">
-          {WORKFLOW_PRESETS.map((preset) => (
-            <div
-              key={preset.key}
-              className="embla__slide flex-[0_0_86%] pl-3 sm:flex-[0_0_48%] lg:flex-[0_0_32%]"
+          <div className="flex items-center gap-2">
+            {snapCount > 1 && (
+              <div className="mr-1 hidden items-center gap-1.5 sm:flex" aria-hidden="true">
+                {Array.from({ length: snapCount }).map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => emblaApi?.scrollTo(idx)}
+                    tabIndex={-1}
+                    className={`h-1.5 rounded-full transition-all ${
+                      idx === selectedSnap
+                        ? 'w-5 bg-[#00E5A0]'
+                        : 'w-1.5 bg-slate-700 hover:bg-slate-500'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => emblaApi?.scrollPrev()}
+              disabled={!canPrev}
+              aria-label="Previous playbooks"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/15 bg-[#070B16] text-slate-300 transition hover:border-[#00E5A0] hover:text-[#00E5A0] disabled:cursor-not-allowed disabled:opacity-35"
             >
-              <button
-                type="button"
-                onClick={() => onSelectPreset(preset)}
-                className="group flex h-full w-full flex-col justify-between rounded-xl border border-white/[0.08] bg-[#0C0F16]/90 p-3.5 text-left transition duration-150 hover:border-amber-500/45 hover:bg-[#111520]"
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => emblaApi?.scrollNext()}
+              disabled={!canNext}
+              aria-label="Next playbooks"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/15 bg-[#070B16] text-slate-300 transition hover:border-[#00E5A0] hover:text-[#00E5A0] disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="embla__viewport" ref={emblaRef}>
+          <div className="embla__container -ml-4">
+            {WORKFLOW_PRESETS.map((preset) => (
+              <div
+                key={preset.key}
+                className="embla__slide flex-[0_0_88%] pl-4 sm:flex-[0_0_48%] lg:flex-[0_0_32%]"
               >
-                <div>
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-medium ${ACCENT_STYLES[preset.accent]}`}
-                    >
-                      {preset.badge}
-                    </span>
-                    <ArrowUpRight className="h-3.5 w-3.5 text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-amber-400" />
+                <button
+                  type="button"
+                  onClick={() => onSelectPreset(preset)}
+                  onMouseMove={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect()
+                    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`)
+                    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`)
+                  }}
+                  style={
+                    {
+                      '--spotlight-color': 'rgba(29, 51, 242, 0.24)',
+                      '--spotlight-border': 'rgba(0, 229, 160, 0.52)',
+                    } as React.CSSProperties
+                  }
+                  className="dp-spotlight-card group flex h-full w-full flex-col justify-between rounded-2xl p-5 text-left"
+                >
+                  <div className="relative z-10">
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center rounded-md border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${ACCENT_STYLES[preset.accent]}`}
+                      >
+                        {preset.badge}
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 text-slate-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#00E5A0]" />
+                    </div>
+                    <div className="font-display text-sm font-bold tracking-tight text-white">
+                      {preset.title}
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                      {preset.description}
+                    </p>
                   </div>
-                  <div className="text-xs font-semibold text-zinc-100 group-hover:text-white">
-                    {preset.title}
-                  </div>
-                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-zinc-400">
-                    {preset.description}
-                  </p>
-                </div>
-              </button>
-            </div>
-          ))}
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
