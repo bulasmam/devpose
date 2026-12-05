@@ -18,6 +18,8 @@ services:
       dockerfile: deploy/phish-xray.Dockerfile
     container_name: phish-xray
     restart: unless-stopped
+    environment:
+      PHISH_XRAY_ALLOWED_ORIGINS: https://devpose.net,https://claude.ai,https://claude.com
     networks:
       - site_edge
 

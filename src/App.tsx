@@ -7,6 +7,7 @@ import { CommandMenu } from './components/CommandMenu'
 import { GlyphArtCanvas } from './components/GlyphArtCanvas'
 import { PresetCarousel } from './components/PresetCarousel'
 import { GlyphScrambleText, TypewriterCommand } from './components/TerminalMotion'
+import PhishXrayDemo from './components/PhishXrayDemo'
 import type { BpeEncodingId } from './lib/bpe'
 import { ToolId, WorkflowPreset } from './lib/presets'
 import {
@@ -727,6 +728,7 @@ export default function App() {
                     <div className="border-t border-[var(--color-rule)] px-4 py-3 text-xs text-[var(--color-accent)]">
                       tools: analyze_phishing_message · inspect_urls
                     </div>
+                    <PhishXrayDemo />
                   </div>
                 </div>
               </div>
