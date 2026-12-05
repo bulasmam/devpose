@@ -5,8 +5,19 @@ services:
       dockerfile: deploy/Dockerfile
     container_name: devpose-web
     restart: unless-stopped
+    depends_on:
+      - phish-xray
     volumes:
       - /opt/devpose/acme/.well-known/acme-challenge:/usr/share/nginx/html/.well-known/acme-challenge:ro
+    networks:
+      - site_edge
+
+  phish-xray:
+    build:
+      context: .
+      dockerfile: deploy/phish-xray.Dockerfile
+    container_name: phish-xray
+    restart: unless-stopped
     networks:
       - site_edge
 

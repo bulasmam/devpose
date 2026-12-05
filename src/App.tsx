@@ -44,6 +44,9 @@ const RepoPacker = lazy(() => import('./tools/RepoPacker'))
 const GITHUB_URL = 'https://github.com/bulasmam/devpose'
 const ARCH_XRAY_GITHUB_URL = 'https://github.com/bulasmam/arch-xray'
 const ARCH_XRAY_NPM_URL = 'https://www.npmjs.com/package/@posewalker/arch-xray'
+const PHISH_XRAY_GITHUB_URL = 'https://github.com/bulasmam/phish-xray'
+const PHISH_XRAY_NPM_URL = 'https://www.npmjs.com/package/@posewalker/phish-xray'
+const PHISH_XRAY_ENDPOINT = 'https://devpose.net/phish-xray/mcp'
 
 const TOOLS: Array<{
   id: ToolId
@@ -181,8 +184,13 @@ const HERO_COMMANDS: Array<{
   },
   {
     tab: 'arch',
-    cmd: 'npm install -g @posewalker/arch-xray && arch-xray scan --har trace.har',
-    stdout: '# HAR -> Mermaid topology, OpenAPI, TypeScript SDK & redacted AGENTS.md',
+    cmd: 'npm install -g @posewalker/arch-xray && arch-xray scan --code ./repo',
+    stdout: '# static routes -> Mermaid topology, OpenAPI, TypeScript SDK & redacted AGENTS.md',
+  },
+  {
+    tab: 'phish',
+    cmd: 'npm install -g @posewalker/phish-xray && phish-xray serve --port 8787',
+    stdout: '# passive phishing triage over MCP · no link clicks · no message logs',
   },
   {
     tab: 'git',
@@ -463,8 +471,8 @@ export default function App() {
                       transition={{ duration: 0.35, delay: 0.08, ease: 'easeOut' }}
                       className="mt-6 max-w-lg text-sm text-[var(--color-ink-2)] sm:text-[15px]"
                     >
-                      Eleven browser-native utilities plus the arch-xray companion CLI: exact BPE tokenizer,
-                      KV cache prefix diff, zero-upload repo packer, MCP studio, clean-room HAR architecture extraction &amp; SSE inspector.
+                      Eleven browser-native utilities plus companion MCP/security CLIs: exact BPE tokenizer,
+                      KV cache prefix diff, zero-upload repo packer, architecture extraction, passive phishing triage &amp; SSE inspector.
                     </motion.p>
 
                     <motion.div
@@ -676,7 +684,48 @@ export default function App() {
                       </div>
                     </div>
                     <div className="border-t border-[var(--color-rule)] px-4 py-3 text-xs text-[var(--color-accent)]">
-                      arch-xray scan --har trace.har --code ./repo --out architecture
+                      arch-xray scan --code ./repo --out architecture
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Section 5: phish-xray MCP connector */}
+            <section id="phish-xray" className="border-b border-[var(--color-rule)] py-16">
+              <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+                  <div className="lg:col-span-5">
+                    <div className="text-xs text-[var(--color-accent)]"># live mcp connector</div>
+                    <h2 className="mt-2 text-2xl sm:text-4xl">phish-xray.</h2>
+                    <p className="mt-4 max-w-lg text-sm text-[var(--color-ink-2)]">
+                      Passive phishing triage for suspicious emails, texts and DMs. It never clicks, fetches or logs the message destination.
+                    </p>
+                    <div className="mt-5 flex flex-wrap gap-4 text-xs">
+                      <a href={PHISH_XRAY_GITHUB_URL} target="_blank" rel="noreferrer" className="t-link">github</a>
+                      <a href={PHISH_XRAY_NPM_URL} target="_blank" rel="noreferrer" className="t-link">npm package</a>
+                      <a href="https://devpose.net/phish-xray/health" target="_blank" rel="noreferrer" className="t-link">live health</a>
+                    </div>
+                  </div>
+
+                  <div className="t-well lg:col-span-7">
+                    <div className="border-b border-[var(--color-rule-2)] px-4 py-2.5 text-xs text-[var(--color-muted)]">
+                      POST {PHISH_XRAY_ENDPOINT}
+                    </div>
+                    <div className="grid grid-cols-1 divide-y divide-[var(--color-rule)] text-xs sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                      <div className="px-4 py-4">
+                        <div className="text-[var(--color-muted)]">input</div>
+                        <div className="mt-2 text-sm text-[var(--color-ink)]">suspicious message, sender and URLs</div>
+                        <div className="mt-3 text-[var(--color-muted)]">passive evidence only · no destination fetching</div>
+                      </div>
+                      <div className="px-4 py-4">
+                        <div className="text-[var(--color-muted)]">output</div>
+                        <div className="mt-2 text-sm text-[var(--color-ink)]">risk verdict, concrete indicators and safe next steps</div>
+                        <div className="mt-3 text-[var(--color-muted)]">no message logging · rate-limited public endpoint</div>
+                      </div>
+                    </div>
+                    <div className="border-t border-[var(--color-rule)] px-4 py-3 text-xs text-[var(--color-accent)]">
+                      tools: analyze_phishing_message · inspect_urls
                     </div>
                   </div>
                 </div>
