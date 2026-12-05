@@ -193,7 +193,7 @@ export default function PhishXrayDemo() {
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={analyze}
+              onClick={() => void analyze()}
               disabled={!message.trim() || loading}
               className="t-btn-primary px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50"
             >
