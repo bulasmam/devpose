@@ -42,6 +42,8 @@ const CacheDiffDebugger = lazy(() => import('./tools/CacheDiffDebugger'))
 const RepoPacker = lazy(() => import('./tools/RepoPacker'))
 
 const GITHUB_URL = 'https://github.com/bulasmam/devpose'
+const ARCH_XRAY_GITHUB_URL = 'https://github.com/bulasmam/arch-xray'
+const ARCH_XRAY_NPM_URL = 'https://www.npmjs.com/package/@posewalker/arch-xray'
 
 const TOOLS: Array<{
   id: ToolId
@@ -176,6 +178,11 @@ const HERO_COMMANDS: Array<{
     cmd: 'npx devpose sse stream.log --reassemble',
     stdout: '# 9 sse frames merged · thinking_delta separated · tool_calls validated',
     tool: 'sse',
+  },
+  {
+    tab: 'arch',
+    cmd: 'npm install -g @posewalker/arch-xray && arch-xray scan --har trace.har',
+    stdout: '# HAR -> Mermaid topology, OpenAPI, TypeScript SDK & agent-safe AGENTS.md',
   },
   {
     tab: 'git',
@@ -456,8 +463,8 @@ export default function App() {
                       transition={{ duration: 0.35, delay: 0.08, ease: 'easeOut' }}
                       className="mt-6 max-w-lg text-sm text-[var(--color-ink-2)] sm:text-[15px]"
                     >
-                      Eleven browser-native utilities: exact BPE tokenizer, KV cache prefix diff,
-                      zero-upload repo packer, MCP studio, OpenRouter cost sim, TOON, rules sync &amp; SSE inspector.
+                      Eleven browser-native utilities plus the arch-xray companion CLI: exact BPE tokenizer,
+                      KV cache prefix diff, zero-upload repo packer, MCP studio, clean-room HAR architecture extraction &amp; SSE inspector.
                     </motion.p>
 
                     <motion.div
@@ -635,7 +642,48 @@ export default function App() {
               </div>
             </section>
 
-            {/* Section 4: Animated 11-Tool Interactive Workbench */}
+
+            {/* Section 4: arch-xray companion CLI */}
+            <section id="arch-xray" className="border-b border-[var(--color-rule)] py-16">
+              <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+                  <div className="lg:col-span-5">
+                    <div className="text-xs text-[var(--color-accent)]"># companion cli</div>
+                    <h2 className="mt-2 text-2xl sm:text-4xl">arch-xray.</h2>
+                    <p className="mt-4 max-w-lg text-sm text-[var(--color-ink-2)]">
+                      Turn a browser HAR capture and optional local codebase into a clean-room architecture brief for coding agents.
+                    </p>
+                    <div className="mt-5 flex flex-wrap gap-4 text-xs">
+                      <a href={ARCH_XRAY_GITHUB_URL} target="_blank" rel="noreferrer" className="t-link">github</a>
+                      <a href={ARCH_XRAY_NPM_URL} target="_blank" rel="noreferrer" className="t-link">npm package</a>
+                    </div>
+                  </div>
+
+                  <div className="t-well lg:col-span-7">
+                    <div className="border-b border-[var(--color-rule-2)] px-4 py-2.5 text-xs text-[var(--color-muted)]">
+                      $ npm install -g @posewalker/arch-xray
+                    </div>
+                    <div className="grid grid-cols-1 divide-y divide-[var(--color-rule)] text-xs sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                      <div className="px-4 py-4">
+                        <div className="text-[var(--color-muted)]">input</div>
+                        <div className="mt-2 text-sm text-[var(--color-ink)]">trace.har + optional repo</div>
+                        <div className="mt-3 text-[var(--color-muted)]">raw tokens, cookies, query values and payload scalars stay out</div>
+                      </div>
+                      <div className="px-4 py-4">
+                        <div className="text-[var(--color-muted)]">output</div>
+                        <div className="mt-2 text-sm text-[var(--color-ink)]">Mermaid + OpenAPI + TypeScript SDK + AGENTS.md</div>
+                        <div className="mt-3 text-[var(--color-muted)]">agent-safe architecture context, generated locally</div>
+                      </div>
+                    </div>
+                    <div className="border-t border-[var(--color-rule)] px-4 py-3 text-xs text-[var(--color-accent)]">
+                      arch-xray scan --har trace.har --code ./repo --out architecture
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Section 5: Animated 11-Tool Interactive Workbench */}
             <section id="workbench" ref={workbenchRef} className="border-b border-[var(--color-rule)] py-16">
               <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
@@ -726,10 +774,10 @@ export default function App() {
               </div>
             </section>
 
-            {/* Section 5: Animated Man-Page Playbook Reference */}
+            {/* Section 6: Animated Man-Page Playbook Reference */}
             <PresetCarousel onSelectPreset={handleSelectPreset} />
 
-            {/* Section 6: Global SEO Tool Reference & FAQ */}
+            {/* Section 7: Global SEO Tool Reference & FAQ */}
             <section id="faq" aria-label="Technical FAQ and tool index" className="border-b border-[var(--color-rule)] py-16">
               <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <div className="mb-8 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
