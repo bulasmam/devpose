@@ -398,7 +398,7 @@ export default function App() {
                   devpose
                 </a>
 
-                <nav aria-label="Primary navigation" className="ml-5 hidden items-center gap-3 text-[11px] xl:flex">
+                <nav aria-label="Primary navigation" className="ml-3 hidden items-center gap-2 text-[10px] xl:flex">
                   {TOOLS.map((t) => (
                     <a
                       key={t.id}
@@ -417,6 +417,19 @@ export default function App() {
                       {t.cmd}
                     </a>
                   ))}
+                  {[
+                    { href: '#arch-xray', label: 'arch-xray' },
+                    { href: '#phish-xray', label: 'phish-xray' },
+                  ].map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      className="whitespace-nowrap text-[var(--color-ink-2)] transition-colors duration-75 [transition-timing-function:steps(1)] hover:text-[var(--color-accent)]"
+                    >
+                      <span className="text-[var(--color-muted)]">+ </span>
+                      {link.label}
+                    </a>
+                  ))}
                   <a
                     href="#faq"
                     className="whitespace-nowrap text-[var(--color-ink-2)] transition-colors duration-75 [transition-timing-function:steps(1)] hover:text-[var(--color-accent)]"
@@ -426,7 +439,10 @@ export default function App() {
                 </nav>
               </div>
 
-              <div className="flex items-center gap-5 text-xs">
+              <div className="flex shrink-0 items-center gap-3 text-xs">
+                <a href="#phish-xray" className="t-link text-xs xl:hidden">
+                  phish-xray
+                </a>
                 <button
                   type="button"
                   onClick={() => setCmdOpen(true)}
@@ -482,7 +498,7 @@ export default function App() {
                       transition={{ duration: 0.35, delay: 0.16, ease: 'easeOut' }}
                       className="t-well mt-8 max-w-xl"
                     >
-                      <div className="flex flex-wrap gap-5 border-b border-[var(--color-rule)] px-4 text-xs">
+                      <div className="flex gap-5 overflow-x-auto whitespace-nowrap border-b border-[var(--color-rule)] px-4 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                         {HERO_COMMANDS.map((item) => (
                           <button
                             key={item.tab}
@@ -574,7 +590,7 @@ export default function App() {
                     to delete.
                   </h2>
                   <p className="max-w-md text-xs text-[var(--color-ink-2)] sm:text-sm">
-                    No server in the middle, so nothing to trust with your codebases, tokens, or prompts.
+                    The eleven workbench tools run in your browser, with no server in the middle of your codebases, tokens, or prompts.
                   </p>
                 </div>
 
@@ -639,7 +655,7 @@ export default function App() {
                     <div className="t-figure text-3xl text-[var(--color-ink)] sm:text-4xl">
                       <GlyphScrambleText text="0 B" />
                     </div>
-                    <div className="mt-2 text-xs text-[var(--color-muted)]"># uploaded to servers</div>
+                    <div className="mt-2 text-xs text-[var(--color-muted)]"># uploaded by workbench tools</div>
                   </div>
                   <div className="p-6">
                     <div className="t-figure text-3xl text-[var(--color-accent)] sm:text-4xl">
@@ -653,7 +669,7 @@ export default function App() {
 
 
             {/* Section 4: arch-xray companion CLI */}
-            <section id="arch-xray" className="border-b border-[var(--color-rule)] py-16">
+            <section id="arch-xray" className="scroll-mt-16 border-b border-[var(--color-rule)] py-16">
               <div className="mx-auto max-w-6xl px-4 sm:px-6">
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
                   <div className="lg:col-span-5">
@@ -693,11 +709,11 @@ export default function App() {
             </section>
 
             {/* Section 5: phish-xray MCP connector */}
-            <section id="phish-xray" className="border-b border-[var(--color-rule)] py-16">
+            <section id="phish-xray" className="scroll-mt-16 border-b border-[var(--color-rule)] py-16">
               <div className="mx-auto max-w-6xl px-4 sm:px-6">
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
                   <div className="lg:col-span-5">
-                    <div className="text-xs text-[var(--color-accent)]"># live mcp connector</div>
+                    <div className="text-xs text-[var(--color-accent)]"># live mcp connector · runs server-side</div>
                     <h2 className="mt-2 text-2xl sm:text-4xl">phish-xray.</h2>
                     <p className="mt-4 max-w-lg text-sm text-[var(--color-ink-2)]">
                       Passive phishing triage for suspicious emails, texts and DMs. It never clicks, fetches or logs the message destination.
@@ -728,8 +744,10 @@ export default function App() {
                     <div className="border-t border-[var(--color-rule)] px-4 py-3 text-xs text-[var(--color-accent)]">
                       tools: analyze_phishing_message · inspect_urls
                     </div>
-                    <PhishXrayDemo />
                   </div>
+                </div>
+                <div className="t-well mt-8">
+                  <PhishXrayDemo />
                 </div>
               </div>
             </section>
@@ -885,7 +903,7 @@ export default function App() {
 
           <footer className="py-8">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 text-xs text-[var(--color-muted)] sm:px-6">
-              <span>devpose / MIT licence / 100% browser RAM</span>
+              <span>devpose / MIT licence / workbench in browser RAM</span>
               <div className="flex flex-wrap items-center gap-5">
                 <a href="/sitemap.xml" className="t-link">sitemap</a>
                 <a href="/llms.txt" className="t-link">llms.txt</a>

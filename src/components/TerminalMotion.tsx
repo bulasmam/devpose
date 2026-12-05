@@ -32,7 +32,7 @@ export function TypewriterCommand({ command, stdoutLine }: TypewriterCommandProp
 
   return (
     <div className="min-w-0 flex-1">
-      <div className="truncate text-xs sm:text-sm">
+      <div className="break-words text-xs leading-relaxed sm:text-sm">
         <span className="mr-2 text-[var(--color-muted)]">$</span>
         <span className="text-[var(--color-ink)]">{command.slice(0, typedLen)}</span>
         <span
@@ -44,7 +44,7 @@ export function TypewriterCommand({ command, stdoutLine }: TypewriterCommandProp
       </div>
       {stdoutLine && (
         <div
-          className={`mt-1.5 truncate text-[11px] text-[var(--color-muted)] transition-opacity duration-200 ${
+          className={`mt-1.5 break-words text-[11px] text-[var(--color-muted)] transition-opacity duration-200 ${
             done ? 'opacity-100' : 'opacity-0'
           }`}
         >

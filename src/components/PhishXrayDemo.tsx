@@ -83,6 +83,11 @@ function reportText(result: Assessment): string {
 }
 
 const SAMPLE_MESSAGE = 'Dear customer, your PayPal account will be suspended within 24 hours. Verify your account immediately and confirm your password: https://paypal-account-security-verify.top/login'
+const SAMPLES = [
+  { label: 'sample', sender: 'PayPal Security <security@paypal-alerts.example>', message: SAMPLE_MESSAGE },
+  { label: 'kargo SMS', sender: 'PTT Kargo', message: 'PTT: Kargonuz adres eksikliği nedeniyle teslim edilemedi. Paketinizin iade edilmemesi için 24 saat içinde adresinizi güncelleyin ve 14,90 TL yeniden teslimat ücretini ödeyin: https://ptt-kargo-teslimat.example/odeme' },
+  { label: 'banka SMS', sender: 'Ziraat Bankası', message: 'Ziraat Bankası: Hesabınız güvenlik nedeniyle bloke edilmiştir. Blokeyi kaldırmak için hemen internet bankacılığı şifrenizi ve SMS doğrulama kodunuzu girin: https://ziraat-hesap-dogrulama.example/giris' },
+]
 
 function verdictLabel(verdict: Assessment['verdict']): string {
   if (verdict === 'high') return 'high risk'
@@ -170,7 +175,7 @@ export default function PhishXrayDemo() {
 
   return (
     <div className="border-t border-[var(--color-rule)] bg-[var(--color-paper)]">
-      <div className="border-b border-[var(--color-rule-2)] px-4 py-2.5 text-xs text-[var(--color-muted)]">
+      <div className="border-b border-[var(--color-rule-2)] px-4 py-2.5 text-xs leading-relaxed text-[var(--color-muted)]">
         live browser demo · paste only the suspicious message, never passwords or MFA codes
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 lg:divide-x lg:divide-[var(--color-rule)]">
@@ -199,25 +204,28 @@ export default function PhishXrayDemo() {
             >
               {loading ? 'analyzing…' : 'analyze passively'}
             </button>
-            <button
+            {SAMPLES.map((sample) => <button
+              key={sample.label}
               type="button"
+              disabled={loading}
               onClick={() => {
-                setMessage(SAMPLE_MESSAGE)
-                setSender('PayPal Security <security@paypal-alerts.example>')
+                setMessage(sample.message)
+                setSender(sample.sender)
                 setResult(null)
                 setError('')
+                setCopied('')
               }}
-              className="t-btn-secondary px-3 py-2 text-xs"
+              className="t-btn-secondary px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50"
             >
-              sample
-            </button>
+              {sample.label}
+            </button>)}
             <button type="button" onClick={copyShareLink} disabled={!message.trim()} className="t-btn-secondary px-3 py-2 text-xs disabled:opacity-50">
               copy share link
             </button>
           </div>
           {copied === 'share' && <div className="mt-2 text-[11px] text-[var(--color-accent)]">share link copied · input stays in the URL fragment</div>}
           {copied === 'too-long' && <div className="mt-2 text-[11px] text-[var(--color-accent)]">message is too long for a practical share link</div>}
-          <div className="mt-3 text-[11px] leading-relaxed text-[var(--color-muted)]">
+          <div className="mt-3 break-words text-[11px] leading-relaxed text-[var(--color-muted)]">
             This demo sends the pasted text to the public connector for analysis. The service is passive and does not log message content, but do not paste secrets or unrelated private data. Share links carry the pasted input in the URL fragment, so only share them when that content is safe to disclose.
           </div>
         </div>
