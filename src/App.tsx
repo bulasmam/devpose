@@ -182,7 +182,7 @@ const HERO_COMMANDS: Array<{
   {
     tab: 'arch',
     cmd: 'npm install -g @posewalker/arch-xray && arch-xray scan --har trace.har',
-    stdout: '# HAR -> Mermaid topology, OpenAPI, TypeScript SDK & agent-safe AGENTS.md',
+    stdout: '# HAR -> Mermaid topology, OpenAPI, TypeScript SDK & redacted AGENTS.md',
   },
   {
     tab: 'git',
@@ -667,12 +667,12 @@ export default function App() {
                       <div className="px-4 py-4">
                         <div className="text-[var(--color-muted)]">input</div>
                         <div className="mt-2 text-sm text-[var(--color-ink)]">trace.har + optional repo</div>
-                        <div className="mt-3 text-[var(--color-muted)]">raw tokens, cookies, query values and payload scalars stay out</div>
+                        <div className="mt-3 text-[var(--color-muted)]">cookies, query values and payload scalars stay out</div>
                       </div>
                       <div className="px-4 py-4">
                         <div className="text-[var(--color-muted)]">output</div>
                         <div className="mt-2 text-sm text-[var(--color-ink)]">Mermaid + OpenAPI + TypeScript SDK + AGENTS.md</div>
-                        <div className="mt-3 text-[var(--color-muted)]">agent-safe architecture context, generated locally</div>
+                        <div className="mt-3 text-[var(--color-muted)]">redacted architecture context, generated locally</div>
                       </div>
                     </div>
                     <div className="border-t border-[var(--color-rule)] px-4 py-3 text-xs text-[var(--color-accent)]">
