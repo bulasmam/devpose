@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-
-type Evidence = {
-  code: string
-  severity: 'low' | 'medium' | 'high'
-  detail: string
-  weight: number
-}
+import { renderPhishCard } from '../lib/phishCard'
+import { detectLang, localizeEvidence, localizeText, uiStrings, verdictText, type Lang, type PhishEvidence, type PhishVerdict } from '../lib/phishI18n'
 
 type UrlInspection = {
   input: string
@@ -13,21 +8,19 @@ type UrlInspection = {
   registrableDomain?: string
   valid: boolean
   score: number
-  verdict: 'low' | 'suspicious' | 'high'
-  evidence: Evidence[]
+  verdict: PhishVerdict
+  evidence: PhishEvidence[]
 }
 
 type Assessment = {
   score: number
-  verdict: 'low' | 'suspicious' | 'high'
+  verdict: PhishVerdict
   summary: string
-  evidence: Evidence[]
+  evidence: PhishEvidence[]
   urls: UrlInspection[]
   recommendedActions: string[]
   limitations: string[]
 }
-
-
 
 type SharedInput = {
   v: 1
@@ -64,45 +57,101 @@ function decodeSharedInput(hash: string): SharedInput | null {
   return null
 }
 
-function reportText(result: Assessment): string {
+function worstDomain(result: Assessment): string | undefined {
+  const worst = [...result.urls].filter((item) => item.score > 0).sort((a, b) => b.score - a.score)[0]
+  return worst?.registrableDomain ?? worst?.input
+}
+
+function reportText(result: Assessment, lang: Lang): string {
+  const t = uiStrings(lang)
   const lines = [
-    'phish-xray passive phishing report',
-    `risk score: ${result.score}/100`,
-    `verdict: ${verdictLabel(result.verdict)}`,
+    t.reportTitle,
+    `${t.riskScore.replace('# ', '')}: ${result.score}/100`,
+    `${t.passiveVerdict.replace('# ', '')}: ${verdictText(result.verdict, lang)}`,
     '',
-    result.summary,
+    localizeText(result.summary, lang),
     '',
-    'strongest evidence:',
-    ...result.evidence.slice(0, 6).map((item) => `- ${item.detail}`),
+    `${t.strongestEvidence.replace('# ', '')}:`,
+    ...result.evidence.slice(0, 6).map((item) => `- ${localizeEvidence(item, lang)}`),
   ]
   if (result.urls.length > 0) {
-    lines.push('', 'inspected urls:', ...result.urls.slice(0, 5).map((item) => `- ${item.input} (${item.score}/100)`))
+    lines.push('', `${t.inspectedUrls.replace('# ', '')}:`, ...result.urls.slice(0, 5).map((item) => `- ${item.input} (${item.score}/100)`))
   }
-  lines.push('', 'safe next steps:', ...result.recommendedActions.map((item) => `- ${item}`), '', 'passive limitation: destination pages were not fetched or executed.')
+  lines.push('', `${t.safeNextSteps.replace('# ', '')}:`, ...result.recommendedActions.map((item) => `- ${localizeText(item, lang)}`), '', t.reportLimitation)
   return lines.join('\n')
 }
 
 const SAMPLE_MESSAGE = 'Dear customer, your PayPal account will be suspended within 24 hours. Verify your account immediately and confirm your password: https://paypal-account-security-verify.top/login'
-const SAMPLES = [
-  { label: 'sample', sender: 'PayPal Security <security@paypal-alerts.example>', message: SAMPLE_MESSAGE },
-  { label: 'kargo SMS', sender: 'PTT Kargo', message: 'PTT: Kargonuz adres eksikliği nedeniyle teslim edilemedi. Paketinizin iade edilmemesi için 24 saat içinde adresinizi güncelleyin ve 14,90 TL yeniden teslimat ücretini ödeyin: https://ptt-kargo-teslimat.example/odeme' },
-  { label: 'banka SMS', sender: 'Ziraat Bankası', message: 'Ziraat Bankası: Hesabınız güvenlik nedeniyle bloke edilmiştir. Blokeyi kaldırmak için hemen internet bankacılığı şifrenizi ve SMS doğrulama kodunuzu girin: https://ziraat-hesap-dogrulama.example/giris' },
+
+const SAMPLES: Array<{ id: string; label: Record<Lang, string>; sender: string; message: string }> = [
+  { id: 'paypal', label: { en: 'paypal email', tr: 'paypal e-posta' }, sender: 'PayPal Security <security@paypal-alerts.example>', message: SAMPLE_MESSAGE },
+  {
+    id: 'cargo',
+    label: { en: 'cargo SMS', tr: 'kargo SMS' },
+    sender: 'PTT Kargo',
+    message: 'PTT: Kargonuz adres eksikliği nedeniyle teslim edilemedi. Paketinizin iade edilmemesi için 24 saat içinde adresinizi güncelleyin ve 14,90 TL yeniden teslimat ücretini ödeyin: https://ptt-kargo-teslimat.example/odeme',
+  },
+  {
+    id: 'bank',
+    label: { en: 'bank SMS', tr: 'banka SMS' },
+    sender: 'Ziraat Bankası',
+    message: 'Ziraat Bankası: Hesabınız güvenlik nedeniyle bloke edilmiştir. Blokeyi kaldırmak için hemen internet bankacılığı şifrenizi ve SMS doğrulama kodunuzu girin: https://ziraat-hesap-dogrulama.example/giris',
+  },
+  {
+    id: 'edevlet',
+    label: { en: 'e-Devlet refund', tr: 'e-Devlet iade' },
+    sender: 'e-Devlet',
+    message: 'e-Devlet: Adınıza 1.250 TL vergi iadesi tanımlanmıştır. İadenizi almak için son gün bugün, kimlik ve kart bilgilerinizle başvurun: https://edevlet-iade-sorgula.example/basvuru',
+  },
+  {
+    id: 'trendyol',
+    label: { en: 'Trendyol gift', tr: 'Trendyol hediye' },
+    sender: 'Trendyol',
+    message: 'Trendyol: Tebrikler! 5.000 TL değerinde hediye çeki kazandınız. Ödülünüzü 24 saat içinde kart bilgilerinizi girerek alın: https://trendyol-hediye-kampanya.example',
+  },
+  {
+    id: 'whatsapp',
+    label: { en: 'WhatsApp “new number”', tr: 'WhatsApp “yeni numaram”' },
+    sender: '+90 5xx xxx xx xx',
+    message: 'Anne selam, telefonum bozuldu bu yeni numaram, eskisini silebilirsin. Acil bir ödeme yapmam lazım, 4.500 TL’yi şu IBAN’a atar mısın? Akşam geri veririm, kimseye söyleme.',
+  },
 ]
 
-function verdictLabel(verdict: Assessment['verdict']): string {
-  if (verdict === 'high') return 'high risk'
-  if (verdict === 'suspicious') return 'suspicious'
-  return 'low signal'
-}
-
 export default function PhishXrayDemo() {
+  const [lang, setLang] = useState<Lang>('en')
   const [message, setMessage] = useState('')
   const [sender, setSender] = useState('')
   const [result, setResult] = useState<Assessment | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [copied, setCopied] = useState('')
+  const [canShareFiles, setCanShareFiles] = useState(false)
   const loadedHash = useRef(false)
+  const t = uiStrings(lang)
+
+  useEffect(() => {
+    setLang(detectLang())
+    try {
+      const probe = new File([new Uint8Array(1)], 'probe.png', { type: 'image/png' })
+      setCanShareFiles(typeof navigator.canShare === 'function' && navigator.canShare({ files: [probe] }))
+    } catch {
+      setCanShareFiles(false)
+    }
+  }, [])
+
+  function chooseLang(next: Lang) {
+    setLang(next)
+    try {
+      window.localStorage.setItem('phish-xray-lang', next)
+    } catch {
+      // Storage can be blocked in private modes; the choice still applies for this visit.
+    }
+  }
+
+  function flash(kind: string, ms = 1800) {
+    setCopied(kind)
+    window.setTimeout(() => setCopied(''), ms)
+  }
 
   async function analyze(messageOverride?: string, senderOverride?: string) {
     const messageText = messageOverride ?? message
@@ -155,28 +204,63 @@ export default function PhishXrayDemo() {
 
   async function copyReport() {
     if (!result) return
-    await navigator.clipboard.writeText(reportText(result))
-    setCopied('report')
-    window.setTimeout(() => setCopied(''), 1800)
+    await navigator.clipboard.writeText(reportText(result, lang))
+    flash('report')
   }
 
   async function copyShareLink() {
     if (!message.trim()) return
     if (message.length > 4000) {
-      setCopied('too-long')
-      window.setTimeout(() => setCopied(''), 2400)
+      flash('too-long', 2400)
       return
     }
     const url = `${window.location.origin}${window.location.pathname}${encodeSharedInput(message, sender)}`
     await navigator.clipboard.writeText(url)
-    setCopied('share')
-    window.setTimeout(() => setCopied(''), 1800)
+    flash('share')
+  }
+
+  async function exportCard(mode: 'save' | 'share') {
+    if (!result) return
+    try {
+      const blob = await renderPhishCard({ score: result.score, verdict: result.verdict, evidence: result.evidence, domain: worstDomain(result) }, lang)
+      const fileName = `phish-xray-${result.score}.png`
+      if (mode === 'share') {
+        const file = new File([blob], fileName, { type: 'image/png' })
+        await navigator.share({ files: [file], text: `${t.cardTitle}: ${result.score}/100 · ${verdictText(result.verdict, lang)} · https://devpose.net/#phish-xray` })
+        return
+      }
+      const href = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = href
+      link.download = fileName
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(href), 1000)
+      flash('card', 2400)
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return
+      setError(err instanceof Error ? err.message : 'card export failed')
+    }
   }
 
   return (
     <div className="border-t border-[var(--color-rule)] bg-[var(--color-paper)]">
-      <div className="border-b border-[var(--color-rule-2)] px-4 py-2.5 text-xs leading-relaxed text-[var(--color-muted)]">
-        live browser demo · paste only the suspicious message, never passwords or MFA codes
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-rule-2)] px-4 py-2.5 text-xs leading-relaxed text-[var(--color-muted)]">
+        <span>{t.banner}</span>
+        <div role="group" aria-label="Language" className="flex shrink-0 border border-[var(--color-rule)]">
+          {(['en', 'tr'] as const).map((code) => (
+            <button
+              key={code}
+              type="button"
+              aria-pressed={lang === code}
+              onClick={() => chooseLang(code)}
+              className={`px-2.5 py-1 text-[11px] uppercase transition-colors duration-75 [transition-timing-function:steps(1)] ${
+                lang === code ? 'bg-[var(--color-accent)] text-[var(--color-accent-ink)]' : 'text-[var(--color-muted)] hover:text-[var(--color-accent)]'
+              }`}
+            >
+              {code}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 lg:divide-x lg:divide-[var(--color-rule)]">
         <div className="p-4">
@@ -184,7 +268,7 @@ export default function PhishXrayDemo() {
             aria-label="Visible sender"
             value={sender}
             onChange={(event) => setSender(event.target.value)}
-            placeholder="sender (optional): PayPal Security <security@example>"
+            placeholder={t.senderPlaceholder}
             className="mb-3 w-full border border-[var(--color-rule)] bg-[var(--color-paper-2)] px-3 py-2 text-xs text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:outline-none"
           />
           <textarea
@@ -192,7 +276,7 @@ export default function PhishXrayDemo() {
             value={message}
             onChange={(event) => setMessage(event.target.value)}
             spellCheck={false}
-            placeholder="paste a suspicious email, SMS, DM or chat message"
+            placeholder={t.messagePlaceholder}
             className="min-h-[150px] w-full resize-y border border-[var(--color-rule)] bg-[var(--color-paper-2)] p-3 text-xs leading-relaxed text-[var(--color-ink)] placeholder:text-[var(--color-muted)] focus:outline-none"
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -202,72 +286,78 @@ export default function PhishXrayDemo() {
               disabled={!message.trim() || loading}
               className="t-btn-primary px-4 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {loading ? 'analyzing…' : 'analyze passively'}
+              {loading ? t.analyzing : t.analyze}
             </button>
-            {SAMPLES.map((sample) => <button
-              key={sample.label}
-              type="button"
-              disabled={loading}
-              onClick={() => {
-                setMessage(sample.message)
-                setSender(sample.sender)
-                setResult(null)
-                setError('')
-                setCopied('')
-              }}
-              className="t-btn-secondary px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {sample.label}
-            </button>)}
             <button type="button" onClick={copyShareLink} disabled={!message.trim()} className="t-btn-secondary px-3 py-2 text-xs disabled:opacity-50">
-              copy share link
+              {t.copyShare}
             </button>
           </div>
-          {copied === 'share' && <div className="mt-2 text-[11px] text-[var(--color-accent)]">share link copied · input stays in the URL fragment</div>}
-          {copied === 'too-long' && <div className="mt-2 text-[11px] text-[var(--color-accent)]">message is too long for a practical share link</div>}
-          <div className="mt-3 break-words text-[11px] leading-relaxed text-[var(--color-muted)]">
-            This demo sends the pasted text to the public connector for analysis. The service is passive and does not log message content, but do not paste secrets or unrelated private data. Share links carry the pasted input in the URL fragment, so only share them when that content is safe to disclose.
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-[11px] text-[var(--color-muted)]">{t.samples}</span>
+            {SAMPLES.map((sample) => (
+              <button
+                key={sample.id}
+                type="button"
+                disabled={loading}
+                onClick={() => {
+                  setMessage(sample.message)
+                  setSender(sample.sender)
+                  setResult(null)
+                  setError('')
+                  setCopied('')
+                }}
+                className="t-btn-secondary px-2.5 py-1.5 text-[11px] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {sample.label[lang]}
+              </button>
+            ))}
           </div>
+          {copied === 'share' && <div className="mt-2 text-[11px] text-[var(--color-accent)]">{t.shareCopied}</div>}
+          {copied === 'too-long' && <div className="mt-2 text-[11px] text-[var(--color-accent)]">{t.tooLong}</div>}
+          <div className="mt-3 break-words text-[11px] leading-relaxed text-[var(--color-muted)]">{t.disclaimer}</div>
         </div>
 
         <div className="min-h-[220px] p-4 text-xs">
           {!result && !error && (
-            <div className="flex h-full items-center justify-center text-center text-[var(--color-muted)]">
-              verdict, evidence and safe next steps appear here
-            </div>
+            <div className="flex h-full items-center justify-center text-center text-[var(--color-muted)]">{t.empty}</div>
           )}
-          {error && <div className="border border-[var(--color-rule)] p-3 text-[var(--color-accent)]">error: {error}</div>}
+          {error && <div className="border border-[var(--color-rule)] p-3 text-[var(--color-accent)]">{t.error}: {error}</div>}
           {result && (
             <div className="space-y-4">
-              <div className="flex justify-end gap-2">
-                <button type="button" onClick={copyReport} className="t-btn-secondary px-3 py-1.5 text-[11px]">copy report</button>
-                <button type="button" onClick={copyShareLink} className="t-btn-secondary px-3 py-1.5 text-[11px]">copy share link</button>
+              <div className="flex flex-wrap justify-end gap-2">
+                <button type="button" onClick={() => void exportCard('save')} className="t-btn-primary px-3 py-1.5 text-[11px]">{t.saveCard}</button>
+                {canShareFiles && (
+                  <button type="button" onClick={() => void exportCard('share')} className="t-btn-secondary px-3 py-1.5 text-[11px]">{t.shareCard}</button>
+                )}
+                <button type="button" onClick={copyReport} className="t-btn-secondary px-3 py-1.5 text-[11px]">{t.copyReport}</button>
+                <button type="button" onClick={copyShareLink} className="t-btn-secondary px-3 py-1.5 text-[11px]">{t.copyShare}</button>
               </div>
-              {copied === 'report' && <div className="text-right text-[11px] text-[var(--color-accent)]">report copied</div>}
+              {copied === 'report' && <div className="text-right text-[11px] text-[var(--color-accent)]">{t.reportCopied}</div>}
+              {copied === 'card' && <div className="text-right text-[11px] text-[var(--color-accent)]">{t.cardSaved}</div>}
               <div className="grid grid-cols-2 divide-x divide-[var(--color-rule)] border border-[var(--color-rule)]">
                 <div className="p-3">
                   <div className="t-figure text-2xl text-[var(--color-accent)]">{result.score}</div>
-                  <div className="mt-1 text-[11px] text-[var(--color-muted)]"># risk score</div>
+                  <div className="mt-1 text-[11px] text-[var(--color-muted)]">{t.riskScore}</div>
                 </div>
                 <div className="p-3">
-                  <div className="text-sm text-[var(--color-ink)]">{verdictLabel(result.verdict)}</div>
-                  <div className="mt-1 text-[11px] text-[var(--color-muted)]"># passive verdict</div>
+                  <div className="text-sm text-[var(--color-ink)]">{verdictText(result.verdict, lang)}</div>
+                  <div className="mt-1 text-[11px] text-[var(--color-muted)]">{t.passiveVerdict}</div>
                 </div>
               </div>
-              <p className="leading-relaxed text-[var(--color-ink-2)]">{result.summary}</p>
+              <p className="leading-relaxed text-[var(--color-ink-2)]">{localizeText(result.summary, lang)}</p>
               <div>
-                <div className="mb-2 text-[var(--color-muted)]"># strongest evidence</div>
+                <div className="mb-2 text-[var(--color-muted)]">{t.strongestEvidence}</div>
                 <ul className="space-y-2">
                   {result.evidence.slice(0, 5).map((item) => (
                     <li key={`${item.code}-${item.detail}`} className="border-l-2 border-[var(--color-accent)] pl-3 leading-relaxed text-[var(--color-ink-2)]">
-                      {item.detail}
+                      {localizeEvidence(item, lang)}
                     </li>
                   ))}
                 </ul>
               </div>
               {result.urls.length > 0 && (
                 <div>
-                  <div className="mb-2 text-[var(--color-muted)]"># inspected urls</div>
+                  <div className="mb-2 text-[var(--color-muted)]">{t.inspectedUrls}</div>
                   <div className="space-y-2">
                     {result.urls.slice(0, 4).map((item) => (
                       <div key={item.input} className="flex items-center justify-between gap-3 border border-[var(--color-rule)] px-3 py-2">
@@ -279,9 +369,9 @@ export default function PhishXrayDemo() {
                 </div>
               )}
               <div>
-                <div className="mb-2 text-[var(--color-muted)]"># safe next steps</div>
+                <div className="mb-2 text-[var(--color-muted)]">{t.safeNextSteps}</div>
                 <ul className="list-disc space-y-1.5 pl-5 leading-relaxed text-[var(--color-ink-2)]">
-                  {result.recommendedActions.slice(0, 4).map((action) => <li key={action}>{action}</li>)}
+                  {result.recommendedActions.slice(0, 4).map((action) => <li key={action}>{localizeText(action, lang)}</li>)}
                 </ul>
               </div>
             </div>
