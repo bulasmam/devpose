@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type Evidence = {
   code: string
@@ -27,6 +27,61 @@ type Assessment = {
   limitations: string[]
 }
 
+
+
+type SharedInput = {
+  v: 1
+  message: string
+  sender?: string
+}
+
+function bytesToBase64Url(bytes: Uint8Array): string {
+  let binary = ''
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+function base64UrlToBytes(encoded: string): Uint8Array {
+  const padded = encoded.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((encoded.length + 3) % 4)
+  const binary = atob(padded)
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0))
+}
+
+function encodeSharedInput(message: string, sender: string): string {
+  const snapshot: SharedInput = { v: 1, message, ...(sender.trim() ? { sender: sender.trim() } : {}) }
+  return `#phish=p.${bytesToBase64Url(new TextEncoder().encode(JSON.stringify(snapshot)))}`
+}
+
+function decodeSharedInput(hash: string): SharedInput | null {
+  const clean = hash.startsWith('#') ? hash.slice(1) : hash
+  if (!clean.startsWith('phish=p.')) return null
+  try {
+    const parsed = JSON.parse(new TextDecoder().decode(base64UrlToBytes(clean.slice(8)))) as SharedInput
+    if (parsed?.v === 1 && typeof parsed.message === 'string' && parsed.message.length <= 8000) return parsed
+  } catch {
+    return null
+  }
+  return null
+}
+
+function reportText(result: Assessment): string {
+  const lines = [
+    'phish-xray passive phishing report',
+    `risk score: ${result.score}/100`,
+    `verdict: ${verdictLabel(result.verdict)}`,
+    '',
+    result.summary,
+    '',
+    'strongest evidence:',
+    ...result.evidence.slice(0, 6).map((item) => `- ${item.detail}`),
+  ]
+  if (result.urls.length > 0) {
+    lines.push('', 'inspected urls:', ...result.urls.slice(0, 5).map((item) => `- ${item.input} (${item.score}/100)`))
+  }
+  lines.push('', 'safe next steps:', ...result.recommendedActions.map((item) => `- ${item}`), '', 'passive limitation: destination pages were not fetched or executed.')
+  return lines.join('\n')
+}
+
 const SAMPLE_MESSAGE = 'Dear customer, your PayPal account will be suspended within 24 hours. Verify your account immediately and confirm your password: https://paypal-account-security-verify.top/login'
 
 function verdictLabel(verdict: Assessment['verdict']): string {
@@ -41,9 +96,13 @@ export default function PhishXrayDemo() {
   const [result, setResult] = useState<Assessment | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [copied, setCopied] = useState('')
+  const loadedHash = useRef(false)
 
-  async function analyze() {
-    if (!message.trim() || loading) return
+  async function analyze(messageOverride?: string, senderOverride?: string) {
+    const messageText = messageOverride ?? message
+    const senderText = senderOverride ?? sender
+    if (!messageText.trim() || loading) return
     setLoading(true)
     setError('')
     setResult(null)
@@ -58,8 +117,8 @@ export default function PhishXrayDemo() {
           params: {
             name: 'analyze_phishing_message',
             arguments: {
-              message,
-              sender: sender.trim() || undefined,
+              message: messageText,
+              sender: senderText.trim() || undefined,
             },
           },
         }),
@@ -75,6 +134,38 @@ export default function PhishXrayDemo() {
     } finally {
       setLoading(false)
     }
+  }
+
+  useEffect(() => {
+    if (loadedHash.current) return
+    loadedHash.current = true
+    const shared = decodeSharedInput(window.location.hash)
+    if (!shared) return
+    const sharedSender = shared.sender ?? ''
+    setMessage(shared.message)
+    setSender(sharedSender)
+    document.getElementById('phish-xray')?.scrollIntoView({ block: 'start' })
+    void analyze(shared.message, sharedSender)
+  }, [])
+
+  async function copyReport() {
+    if (!result) return
+    await navigator.clipboard.writeText(reportText(result))
+    setCopied('report')
+    window.setTimeout(() => setCopied(''), 1800)
+  }
+
+  async function copyShareLink() {
+    if (!message.trim()) return
+    if (message.length > 4000) {
+      setCopied('too-long')
+      window.setTimeout(() => setCopied(''), 2400)
+      return
+    }
+    const url = `${window.location.origin}${window.location.pathname}${encodeSharedInput(message, sender)}`
+    await navigator.clipboard.writeText(url)
+    setCopied('share')
+    window.setTimeout(() => setCopied(''), 1800)
   }
 
   return (
@@ -120,9 +211,14 @@ export default function PhishXrayDemo() {
             >
               sample
             </button>
+            <button type="button" onClick={copyShareLink} disabled={!message.trim()} className="t-btn-secondary px-3 py-2 text-xs disabled:opacity-50">
+              copy share link
+            </button>
           </div>
+          {copied === 'share' && <div className="mt-2 text-[11px] text-[var(--color-accent)]">share link copied · input stays in the URL fragment</div>}
+          {copied === 'too-long' && <div className="mt-2 text-[11px] text-[var(--color-accent)]">message is too long for a practical share link</div>}
           <div className="mt-3 text-[11px] leading-relaxed text-[var(--color-muted)]">
-            This demo sends the pasted text to the public connector for analysis. The service is passive and does not log message content, but do not paste secrets or unrelated private data.
+            This demo sends the pasted text to the public connector for analysis. The service is passive and does not log message content, but do not paste secrets or unrelated private data. Share links carry the pasted input in the URL fragment, so only share them when that content is safe to disclose.
           </div>
         </div>
 
@@ -135,6 +231,11 @@ export default function PhishXrayDemo() {
           {error && <div className="border border-[var(--color-rule)] p-3 text-[var(--color-accent)]">error: {error}</div>}
           {result && (
             <div className="space-y-4">
+              <div className="flex justify-end gap-2">
+                <button type="button" onClick={copyReport} className="t-btn-secondary px-3 py-1.5 text-[11px]">copy report</button>
+                <button type="button" onClick={copyShareLink} className="t-btn-secondary px-3 py-1.5 text-[11px]">copy share link</button>
+              </div>
+              {copied === 'report' && <div className="text-right text-[11px] text-[var(--color-accent)]">report copied</div>}
               <div className="grid grid-cols-2 divide-x divide-[var(--color-rule)] border border-[var(--color-rule)]">
                 <div className="p-3">
                   <div className="t-figure text-2xl text-[var(--color-accent)]">{result.score}</div>
